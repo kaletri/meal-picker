@@ -116,6 +116,17 @@
   details.ings summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:36px;
     display:flex;align-items:center;font-size:.92rem}
   details.ings ul{margin:4px 0 2px;padding-left:20px;color:var(--muted);font-size:.92rem}
+  details.prep{margin-top:6px}
+  details.prep summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:36px;
+    display:flex;align-items:center;font-size:.92rem}
+  details.prep ol{margin:4px 0 2px;padding-left:22px;color:var(--muted);font-size:.92rem}
+  details.prep li{margin:4px 0}
+  .recipebtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;
+    border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);
+    color:var(--ink);padding:8px 16px;font-weight:700;text-decoration:none;font-size:.95rem}
+  .recipebtn:active{transform:translateY(1px)}
+  .recipebtn.small{min-height:38px;padding:5px 13px;font-size:.92rem}
+  .reciprow{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   /* shopping */
   .shopcat h3{font-size:1.05rem;margin:18px 0 6px}
   .shopitem{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -208,85 +219,113 @@ const SEED_MEALS = [
      Jack-at-dad's night, and Tuesday's cauliflower is roasted, not mash. */
   { id:"w1-mon", week:1, day:0, name:"Sheet-pan chicken thighs, carrots, onions & green beans",
     note:"Boneless thighs, everything on one pan. Cook extra chicken for lunches.",
+    instructions:"Heat oven to 425\u00b0F. Toss thighs, carrots, and onion with oil and garlic powder on a sheet pan; season with salt and pepper.\nRoast 25 minutes, add green beans, and roast 10\u201315 minutes more until chicken reaches 165\u00b0F.\nRest 5 minutes. Save extra chicken for lunches.",
     ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("frozen green beans",4,"oz","Frozen"),ing("olive oil",1,"tsp","Pantry"),ing("garlic powder",0.5,"tsp","Pantry")] },
   { id:"w1-tue", week:1, day:1, name:"Pork loin chops, roasted cauliflower & broccoli",
     note:"Roasted florets instead of mash — Jack-safe texture.",
+    instructions:"Heat oven to 425\u00b0F. Toss cauliflower and broccoli with oil and garlic powder; season the chops.\nRoast vegetables 20\u201325 minutes, turning once, until browned at the edges.\nMeanwhile sear chops in a hot skillet 4\u20135 minutes per side to 145\u00b0F; rest 5 minutes.",
     ingredients:[ing("pork loin chops",0.5,"lb","Meat & deli"),ing("frozen cauliflower",6,"oz","Frozen"),ing("frozen broccoli",4,"oz","Frozen"),ing("olive oil",1,"tsp","Pantry"),ing("garlic powder",0.5,"tsp","Pantry")] },
   { id:"w1-wed", week:1, day:2, name:"Turkey chili with beans & diced tomatoes",
     note:"Big pot — quantities cover Friday's leftover chili too. Wednesday on purpose: Jack's at his dad's.",
+    instructions:"Brown turkey in a big pot, breaking it up; drain if needed.\nStir in onion, chili powder, beans, and diced tomatoes with their juice.\nSimmer 25\u201330 minutes, stirring now and then. Serve with a little cheddar and sour cream; chill the rest for Friday.",
     ingredients:[ing("ground turkey",8,"oz","Meat & deli"),ing("canned kidney beans",0.5,"can","Pantry"),ing("canned black beans",0.5,"can","Pantry"),ing("canned diced tomatoes",0.5,"can","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("chili powder",1,"tsp","Pantry"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("sour cream",1,"tbsp","Dairy & eggs")] },
   { id:"w1-thu", week:1, day:3, name:"Rotisserie chicken, salad & small baked potato",
     note:"Zero-effort night. Buy the chicken and salad the same day; get enough chicken for Saturday's stir-fry.",
+    instructions:"Bake or microwave the potatoes until tender (about 8\u201310 minutes in the microwave, turning once).\nCarve the rotisserie chicken; set aside some meat for Saturday's stir-fry.\nServe with salad and dressing on the side.",
     ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("bagged salad",1.5,"cup","Produce"),ing("russet potato (small)",1,"each","Produce"),ing("salad dressing",1,"tbsp","Pantry")] },
   { id:"w1-fri", week:1, day:4, name:"Leftover chili",
     note:"From Wednesday's pot. If Jack's with us this weekend, freeze it and pick something else.",
+    instructions:"Reheat leftover chili gently on the stove or in the microwave until steaming hot throughout.\nTop with cheddar and sour cream. If Jack is with you, freeze it instead and pick another dinner.",
     ingredients:[ing("leftover turkey chili",1,"serving","Other",false),ing("shredded cheddar",1,"oz","Dairy & eggs",false),ing("sour cream",1,"tbsp","Dairy & eggs",false)] },
   { id:"w1-sat", week:1, day:5, name:"Chicken stir-fry (no peppers)",
     note:"Uses Thursday's leftover rotisserie chicken. Pick a frozen veg blend without peppers.",
+    instructions:"Slice or shred leftover rotisserie chicken.\nStir-fry frozen vegetables (check the blend has no peppers) in a hot skillet 5\u20137 minutes; add garlic for the last minute.\nAdd chicken and soy sauce, cook until hot. Serve over cauliflower rice cooked per package directions.",
     ingredients:[ing("leftover rotisserie chicken",4,"oz","Meat & deli",false),ing("frozen stir-fry vegetables (no peppers)",6,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("soy sauce",1,"tbsp","Pantry"),ing("garlic",1,"clove","Produce")] },
   { id:"w1-sun", week:1, day:6, name:"Eggs & turkey sausage",
     note:"Breakfast for dinner, or swap in fridge cleanout leftovers.",
+    instructions:"Cook turkey sausage in a skillet until browned and hot through; set aside.\nScramble eggs in the same pan over medium-low heat, stirring gently; fold in cheddar at the end.\nToast bread and serve. Fridge leftovers can stand in for any of it.",
     ingredients:[ing("eggs",3,"each","Dairy & eggs"),ing("turkey sausage",2,"link","Meat & deli"),ing("whole wheat bread",1,"slice","Bakery"),ing("shredded cheddar",1,"oz","Dairy & eggs")] },
   /* Week 2 */
   { id:"w2-mon", week:2, day:0, name:"Turkey meatballs, marinara & green beans", note:"",
+    instructions:"Mix turkey with Italian seasoning and a pinch of salt; roll into meatballs about 1\u00bd inches across.\nBrown in a skillet 6\u20138 minutes, turning, then pour in marinara.\nCover and simmer 10\u201312 minutes until cooked through (165\u00b0F). Steam green beans and top meatballs with parmesan.",
     ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("marinara sauce",0.5,"cup","Pantry"),ing("frozen green beans",4,"oz","Frozen"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("Italian seasoning",0.5,"tsp","Pantry")] },
   { id:"w2-tue", week:2, day:1, name:"Chicken fajita bowls (no peppers)",
     note:"Onion, black beans and cheese do the work peppers usually would.",
+    instructions:"Slice chicken into strips, toss with fajita seasoning, and cook in a hot skillet 6\u20138 minutes; add onion halfway through.\nWarm black beans and cauliflower rice.\nBuild bowls: cauliflower rice, chicken and onion, beans, cheese, salsa, and sour cream.",
     ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("yellow onion",0.5,"each","Produce"),ing("canned black beans",0.5,"can","Pantry"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("salsa",0.25,"cup","Pantry"),ing("sour cream",1,"tbsp","Dairy & eggs"),ing("fajita seasoning",1,"tsp","Pantry")] },
   { id:"w2-wed", week:2, day:2, name:"Slow-cooker pork loin, carrots, onions & cabbage slaw",
     note:"Set it in the morning, dinner's done when you get home.",
+    instructions:"Put pork loin, carrots, and onion in the slow cooker with a splash of water; season well.\nCook on low 6\u20138 hours (or high 3\u20134) until tender; slice or shred.\nToss slaw mix with vinegar, oil, and a pinch of salt and sugar-free sweetener if you like.",
     ingredients:[ing("pork loin",0.5,"lb","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("cabbage slaw mix",1,"cup","Produce"),ing("apple cider vinegar",1,"tbsp","Pantry"),ing("olive oil",1,"tsp","Pantry")] },
   { id:"w2-thu", week:2, day:3, name:"Rotisserie chicken, broccoli & sweet potato",
     note:"Buy the chicken the same day.",
+    instructions:"Bake or microwave sweet potatoes until soft (8\u201310 minutes in the microwave).\nSteam broccoli until just tender.\nCarve rotisserie chicken and serve with a pat of butter on the potato.",
     ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("frozen broccoli",4,"oz","Frozen"),ing("sweet potato",1,"each","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
   { id:"w2-fri", week:2, day:4, name:"Tuna melts (open-face) & salad",
     note:"Tuna is the one fish that works.",
+    instructions:"Drain tuna and mix with mayo, finely diced celery, salt, and pepper.\nPile onto bread, top with cheese, and broil 2\u20133 minutes until melted and bubbly.\nServe open-face with salad on the side.",
     ingredients:[ing("canned tuna",0.5,"can","Pantry"),ing("whole wheat bread",1,"slice","Bakery"),ing("sliced cheese",1,"slice","Dairy & eggs"),ing("mayo",1,"tbsp","Pantry"),ing("celery",0.5,"stalk","Produce"),ing("bagged salad",1.5,"cup","Produce")] },
   { id:"w2-sat", week:2, day:5, name:"Egg roll in a bowl",
     note:"Ground turkey, cabbage and carrots with soy and ginger. Jack likes this one.",
+    instructions:"Brown ground turkey in a large skillet, breaking it up.\nAdd slaw mix and carrots; cook 5\u20137 minutes until cabbage wilts but still has bite.\nStir in garlic, ginger, soy sauce, and sesame oil; cook 1 minute more and serve hot.",
     ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("cabbage slaw mix",2,"cup","Produce"),ing("carrots",0.125,"lb","Produce"),ing("soy sauce",1,"tbsp","Pantry"),ing("ground ginger",0.5,"tsp","Pantry"),ing("garlic",1,"clove","Produce"),ing("sesame oil",1,"tsp","Pantry")] },
   { id:"w2-sun", week:2, day:6, name:"Leftover cleanout",
     note:"Whatever's in the fridge. An egg on top fixes most of it.",
+    instructions:"Pull out the week's leftovers and reheat what needs it until steaming.\nFry or scramble an egg per person to put on top.\nAnything past its prime goes \u2014 when in doubt, throw it out.",
     ingredients:[ing("leftovers",1,"serving","Other",false),ing("eggs",1,"each","Dairy & eggs")] },
   /* Week 3 */
   { id:"w3-mon", week:3, day:0, name:"Beef & broccoli with cauliflower rice", note:"",
+    instructions:"Cook beef strips in a hot skillet 4\u20136 minutes until browned; set aside.\nStir-fry broccoli 4\u20135 minutes, add garlic and ginger for the last minute.\nReturn beef, add soy sauce and sesame oil, toss until glossy. Serve over cauliflower rice.",
     ingredients:[ing("lean beef strips",6,"oz","Meat & deli"),ing("frozen broccoli",6,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("soy sauce",1,"tbsp","Pantry"),ing("garlic",1,"clove","Produce"),ing("ground ginger",0.5,"tsp","Pantry"),ing("sesame oil",1,"tsp","Pantry")] },
   { id:"w3-tue", week:3, day:1, name:"Chicken parmesan style with side salad",
     note:"Boneless chicken, marinara and mozzarella — no breading.",
+    instructions:"Season chicken with Italian seasoning; cook in a skillet 6\u20137 minutes per side to 165\u00b0F.\nSpoon marinara over each piece, top with mozzarella and parmesan, cover 2 minutes to melt.\nServe with salad.",
     ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("marinara sauce",0.5,"cup","Pantry"),ing("shredded mozzarella",1,"oz","Dairy & eggs"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("bagged salad",1.5,"cup","Produce"),ing("Italian seasoning",0.5,"tsp","Pantry")] },
   { id:"w3-wed", week:3, day:2, name:"Turkey taco bowls",
     note:"Lettuce, cheese, salsa, black beans and sour cream over seasoned turkey.",
+    instructions:"Brown ground turkey with taco seasoning; stir in a splash of water and simmer 3\u20134 minutes.\nWarm black beans.\nBuild bowls over shredded lettuce with turkey, beans, cheese, salsa, and sour cream.",
     ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("shredded lettuce",2,"cup","Produce"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("salsa",0.25,"cup","Pantry"),ing("canned black beans",0.5,"can","Pantry"),ing("sour cream",1,"tbsp","Dairy & eggs"),ing("taco seasoning",1,"tsp","Pantry")] },
   { id:"w3-thu", week:3, day:3, name:"Rotisserie chicken, green beans & small baked potato",
     note:"Buy the chicken the same day.",
+    instructions:"Bake or microwave potatoes until tender (8\u201310 minutes in the microwave).\nSteam green beans until just tender.\nCarve rotisserie chicken; butter on the potato.",
     ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("frozen green beans",4,"oz","Frozen"),ing("russet potato (small)",1,"each","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
   { id:"w3-fri", week:3, day:4, name:"Pork chops with apples & onions, cabbage slaw", note:"",
+    instructions:"Season and sear pork chops 4\u20135 minutes per side to 145\u00b0F; set aside to rest.\nIn the same pan, cook sliced apple and onion in butter 6\u20138 minutes until soft and golden.\nToss slaw with vinegar and a pinch of salt; serve chops topped with apples and onions.",
     ingredients:[ing("pork loin chops",0.5,"lb","Meat & deli"),ing("apple",0.5,"each","Produce"),ing("yellow onion",0.5,"each","Produce"),ing("cabbage slaw mix",1,"cup","Produce"),ing("apple cider vinegar",1,"tbsp","Pantry"),ing("butter",1,"tbsp","Dairy & eggs")] },
   { id:"w3-sat", week:3, day:5, name:"Chicken soup",
     note:"Boneless thighs, carrots, celery and onion in broth. Freezes well. Soupy — best on a Jack-at-dad's night.",
+    instructions:"Soften onion, carrots, and celery in a pot 5 minutes; add garlic and thyme.\nAdd broth and chicken thighs; simmer 20\u201325 minutes until chicken is cooked through.\nShred chicken back into the pot, season to taste. Freezes well \u2014 cool before freezing.",
     ingredients:[ing("boneless skinless chicken thighs",6,"oz","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("celery",1,"stalk","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("chicken broth",1.5,"cup","Pantry"),ing("garlic",1,"clove","Produce"),ing("dried thyme",0.5,"tsp","Pantry")] },
   { id:"w3-sun", week:3, day:6, name:"Meatloaf, cauliflower mash & carrots",
     note:"Lean ground beef; sugar-free ketchup on top.",
+    instructions:"Heat oven to 375\u00b0F. Mix beef, egg, breadcrumbs, and finely diced onion; shape into a loaf.\nSpread sugar-free ketchup on top and bake 40\u201345 minutes to 160\u00b0F; rest 10 minutes.\nMeanwhile cook cauliflower until very soft and mash with butter; steam or roast carrots.",
     ingredients:[ing("lean ground beef",6,"oz","Meat & deli"),ing("eggs",0.5,"each","Dairy & eggs"),ing("breadcrumbs",2,"tbsp","Pantry"),ing("sugar-free ketchup",1,"tbsp","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("frozen cauliflower",6,"oz","Frozen"),ing("carrots",0.25,"lb","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
   /* Week 4 */
   { id:"w4-mon", week:4, day:0, name:"BBQ chicken thighs, coleslaw & green beans",
     note:"Boneless thighs with sugar-free BBQ sauce.",
+    instructions:"Heat oven to 400\u00b0F. Season thighs and bake 20 minutes.\nBrush with sugar-free BBQ sauce and bake 8\u201310 minutes more to 165\u00b0F.\nToss slaw with mayo, vinegar, and a pinch of salt; steam green beans.",
     ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("sugar-free BBQ sauce",0.25,"cup","Pantry"),ing("cabbage slaw mix",1,"cup","Produce"),ing("frozen green beans",4,"oz","Frozen"),ing("mayo",1,"tbsp","Pantry"),ing("apple cider vinegar",1,"tsp","Pantry")] },
   { id:"w4-tue", week:4, day:1, name:"Unstuffed cabbage roll skillet",
     note:"Ground turkey, cabbage, diced tomatoes and onion with a small portion of rice. Mushy — the app will suggest moving it off a Jack night.",
+    instructions:"Brown ground turkey in a large skillet; add onion and garlic.\nStir in slaw mix, diced tomatoes with juice, and cooked rice.\nCover and simmer 12\u201315 minutes until cabbage is tender; season to taste.",
     ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("cabbage slaw mix",2,"cup","Produce"),ing("canned diced tomatoes",0.5,"can","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("cooked rice (small portion)",0.5,"cup","Pantry"),ing("garlic",1,"clove","Produce")] },
   { id:"w4-wed", week:4, day:2, name:"Light chicken alfredo, broccoli & cauliflower rice", note:"",
+    instructions:"Season chicken and cook in a skillet 6\u20137 minutes per side to 165\u00b0F; slice.\nWarm alfredo sauce gently in the same pan with garlic powder; do not boil.\nSteam broccoli and cauliflower rice; serve chicken and broccoli over cauliflower rice with sauce and parmesan.",
     ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("frozen broccoli",4,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("light alfredo sauce",0.33,"cup","Pantry"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("garlic powder",0.5,"tsp","Pantry")] },
   { id:"w4-thu", week:4, day:3, name:"Rotisserie chicken, roasted carrots & salad",
     note:"Buy the chicken the same day.",
+    instructions:"Heat oven to 425\u00b0F. Toss carrots with oil and salt; roast 20\u201325 minutes until tender and browned.\nCarve rotisserie chicken.\nServe with salad and dressing on the side.",
     ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("bagged salad",1.5,"cup","Produce"),ing("olive oil",1,"tsp","Pantry"),ing("salad dressing",1,"tbsp","Pantry")] },
   { id:"w4-fri", week:4, day:4, name:"Salisbury steak patties, onion gravy, cauliflower mash & peas", note:"",
+    instructions:"Mix beef with Worcestershire and seasoning; form patties and brown 4\u20135 minutes per side; set aside.\nCook sliced onion in the same pan until soft, add beef broth, and simmer into a thin gravy; return patties 3\u20134 minutes.\nMash cooked cauliflower with butter; steam peas.",
     ingredients:[ing("lean ground beef",6,"oz","Meat & deli"),ing("yellow onion",0.5,"each","Produce"),ing("beef broth",0.5,"cup","Pantry"),ing("frozen cauliflower",6,"oz","Frozen"),ing("frozen peas",4,"oz","Frozen"),ing("butter",1,"tbsp","Dairy & eggs"),ing("Worcestershire sauce",1,"tsp","Pantry")] },
   { id:"w4-sat", week:4, day:5, name:"Chicken quesadillas & side salad",
     note:"Low-carb tortillas, cheese, onion and salsa.",
+    instructions:"Cook seasoned chicken in a skillet until done (165\u00b0F); slice or shred.\nFill low-carb tortillas with chicken, cheese, onion, and salsa; fold and toast in a dry skillet 2 minutes per side until crisp and melted.\nServe with salad and sour cream.",
     ingredients:[ing("boneless skinless chicken thighs",6,"oz","Meat & deli"),ing("low-carb tortillas",1,"each","Bakery"),ing("shredded cheddar",1.5,"oz","Dairy & eggs"),ing("yellow onion",0.25,"each","Produce"),ing("salsa",0.25,"cup","Pantry"),ing("bagged salad",1.5,"cup","Produce"),ing("sour cream",1,"tbsp","Dairy & eggs")] },
   { id:"w4-sun", week:4, day:6, name:"Pulled pork loin, coleslaw & pickles",
     note:"Slow cooker, sugar-free BBQ sauce. Mushy — best when Jack's at his dad's.",
+    instructions:"Put pork loin in the slow cooker with a splash of water; cook on low 6\u20138 hours until it shreds easily.\nShred, drain excess liquid, and stir in sugar-free BBQ sauce; warm through.\nToss slaw with mayo and vinegar; serve pork with slaw and pickles.",
     ingredients:[ing("pork loin",0.5,"lb","Meat & deli"),ing("sugar-free BBQ sauce",0.25,"cup","Pantry"),ing("cabbage slaw mix",1,"cup","Produce"),ing("dill pickles",0.25,"cup","Pantry"),ing("mayo",1,"tbsp","Pantry"),ing("apple cider vinegar",1,"tsp","Pantry")] }
 ];
 
@@ -453,6 +492,59 @@ function isSoupyMushy(name,ingredients){
   return /soup|chili|stew|unstuffed cabbage|pulled pork|cauliflower mash|mashed/.test(hay);
 }
 
+/* ---------- recipe link + prep instructions ----------
+   Stored inside the existing note text (a "Recipe link:" line and a
+   "Prep:" block) so Supabase needs no schema change and existing rows
+   keep working. Older copies of the page just show them as note text. */
+function normalizeRecipeLink(raw){
+  const text=String(raw||"").trim();
+  if(!text)return{link:"",error:null};
+  let candidate=text.split(/\s+/)[0];
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate))candidate="https://"+candidate;
+  let url;
+  try{url=new URL(candidate);}catch(e){
+    return{link:"",error:"That recipe link doesn't look like a web address — paste the full link."};}
+  if(url.protocol!=="http:"&&url.protocol!=="https:")
+    return{link:"",error:"Recipe links need to start with http:// or https://."};
+  if(url.hostname.indexOf(".")<0)
+    return{link:"",error:"That recipe link doesn't look complete — paste the full link."};
+  return{link:url.href,error:null};
+}
+function safeRecipeLink(link){
+  const n=normalizeRecipeLink(link);
+  return n.error?"":n.link;
+}
+function packNote(note,link,instructions){
+  const parts=[];
+  if(note&&note.trim())parts.push(note.trim());
+  const safe=safeRecipeLink(link);
+  if(safe)parts.push("Recipe link: "+safe);
+  if(instructions&&instructions.trim())parts.push("Prep:\n"+instructions.trim());
+  return parts.join("\n\n");
+}
+function parseNote(raw){
+  let text=String(raw||""),link="",instructions="";
+  const prep=text.match(/(?:^|\n)\s*Prep:\s*\n([\s\S]*)$/i);
+  if(prep){instructions=prep[1].trim();text=text.slice(0,prep.index);}
+  const lm=text.match(/(?:^|\n)\s*Recipe link:\s*(https?:\/\/\S+)\s*(?=\n|$)/i);
+  if(lm){link=safeRecipeLink(lm[1]);text=text.replace(lm[0],"\n");}
+  return{note:text.trim(),link:link,instructions:instructions};
+}
+function recipeLinkHtml(link,small){
+  const safe=safeRecipeLink(link);
+  if(!safe)return"";
+  return '<a class="recipebtn'+(small?" small":"")+'" href="'+esc(safe)
+    +'" target="_blank" rel="noopener noreferrer">Recipe \u2197</a>';
+}
+function instructionsHtml(instructions){
+  const steps=String(instructions||"").split("\n")
+    .map(function(l){return l.trim().replace(/^(\d+[.)]|[-\u2022])\s+/,"");})
+    .filter(Boolean);
+  if(!steps.length)return"";
+  return '<details class="prep"><summary>Prep instructions</summary><ol>'
+    +steps.map(function(st){return "<li>"+esc(st)+"</li>";}).join("")+"</ol></details>";
+}
+
 /* ---------- quantities & shopping list ---------- */
 const FRACTIONS=[[0.125,"⅛"],[0.25,"¼"],[1/3,"⅓"],[0.5,"½"],[2/3,"⅔"],[0.75,"¾"]];
 function formatQty(q){
@@ -476,6 +568,12 @@ function buildShoppingList(weekStart){
     const p=state.proposals[date];
     if(!p||p.status!=="approved")continue;
     const people=headcountFor(date);
+    const link=safeRecipeLink(p.link);
+    if(link&&!(p.ingredients&&p.ingredients.length)){
+      const key="recipe-link|"+date+"|"+p.mealName.trim().toLowerCase();
+      byKey[key]={key:key,name:p.mealName.trim()+" \u2014 ingredients at the recipe link",
+        qty:null,unit:"",category:"Other",days:[DAY_NAMES[i]],link:link,isLinkNote:true};
+    }
     (p.ingredients||[]).forEach(function(item){
       if(item.shop===false)return;
       const key=item.name.trim().toLowerCase()+"|"+item.unit.trim().toLowerCase();
@@ -519,7 +617,7 @@ const UNITS=["lb","oz","cup","cups","tbsp","tsp","can","cans","each","slice","sl
 function singularUnit(u){const m={cups:"cup",cans:"can",slices:"slice",cloves:"clove",links:"link",stalks:"stalk",servings:"serving",bags:"bag",packs:"pack"};return m[u]||u;}
 function parseIngredientLines(text){
   const lines=text.split("\n").map(function(l){return l.trim();}).filter(Boolean);
-  if(!lines.length)return{ingredients:[],error:"Add at least one ingredient, one per line."};
+  if(!lines.length)return{ingredients:[],error:"Add ingredients one per line, or paste a recipe link instead."};
   const out=[];
   for(let i=0;i<lines.length;i++){
     const line=lines[i];
@@ -683,7 +781,8 @@ function pushProposal(date){
   if(!p)return;
   sbUpsert("proposals",{
     week_start:mondayKey(parseKey(date)),day_date:date,meal_id:p.mealId||null,
-    meal_name:p.mealName,note:p.note||"",ingredients:p.ingredients||[],
+    meal_name:p.mealName,note:packNote(p.note,p.link,p.instructions),
+    ingredients:p.ingredients||[],
     proposer:p.proposer,status:p.status,decided_by:p.decidedBy||null,
     updated_at:new Date().toISOString()
   },"week_start,day_date");
@@ -701,7 +800,9 @@ function pullFromSupabase(){
     const props=results[0]||[],days=results[1]||[],checks=results[2]||[],meals=results[3]||[];
     for(let i=0;i<7;i++)delete state.proposals[addDaysKey(currentWeek,i)];
     props.forEach(function(r){
-      state.proposals[r.day_date]={mealId:r.meal_id,mealName:r.meal_name,note:r.note||"",
+      const parsed=parseNote(r.note||"");
+      state.proposals[r.day_date]={mealId:r.meal_id,mealName:r.meal_name,note:parsed.note,
+        link:parsed.link,instructions:parsed.instructions,
         ingredients:r.ingredients||[],proposer:r.proposer,status:r.status,
         decidedBy:r.decided_by||null};
     });
@@ -718,7 +819,9 @@ function pullFromSupabase(){
     checks.forEach(function(r){state.checks[currentWeek][r.item_key]=!!r.checked;});
     const seedIds={};SEED_MEALS.forEach(function(m){seedIds[m.id]=true;});
     state.customMeals=meals.filter(function(r){return !seedIds[r.id];}).map(function(r){
-      return{id:r.id,name:r.name,note:r.note||"",ingredients:r.ingredients||[],
+      const parsed=parseNote(r.note||"");
+      return{id:r.id,name:r.name,note:parsed.note,link:parsed.link,
+        instructions:parsed.instructions,ingredients:r.ingredients||[],
         createdBy:r.created_by||null,custom:true};
     });
     saveLocal();setSync("synced");render();
@@ -766,6 +869,7 @@ function copyText(text,doneMsg){
 /* ---------- actions ---------- */
 function propose(date,meal){
   state.proposals[date]={mealId:meal.id||null,mealName:meal.name,note:meal.note||"",
+    link:safeRecipeLink(meal.link),instructions:meal.instructions||"",
     ingredients:meal.ingredients||[],proposer:me,status:"pending",decidedBy:null};
   saveLocal();pushProposal(date);render();
 }
@@ -788,6 +892,7 @@ function fillTemplate(weekNum){
     const existing=state.proposals[date];
     if(existing&&existing.status!=="vetoed")return;
     state.proposals[date]={mealId:meal.id,mealName:meal.name,note:meal.note||"",
+      link:safeRecipeLink(meal.link),instructions:meal.instructions||"",
       ingredients:meal.ingredients,proposer:me,status:"pending",decidedBy:null};
     pushProposal(date);filled++;
   });
@@ -872,7 +977,7 @@ function dayCard(date,index){
   h+='<div class="daytop"><h3>'+DAY_FULL[index]+'</h3><span class="date">'+dayLabel(date)+"</span>";
   if(today)h+='<span class="badge">Today</span>';
   if(isPrepDay(date))h+='<span class="badge prep">Prep day</span>';
-  if(p)h+='<span class="badge '+p.status+'">'
+  if(p)h+='<span class="badge '+(p.status==="approved"||p.status==="vetoed"?p.status:"pending")+'">'
     +(p.status==="approved"?"Approved":p.status==="vetoed"?"Vetoed":"Waiting on "
       +(p.proposer===me?otherPerson():me))+"</span>";
   h+="</div>";
@@ -891,10 +996,15 @@ function dayCard(date,index){
   }else{
     h+='<div class="mealname">'+esc(p.mealName)+"</div>";
     if(p.note)h+='<div class="mealnote">'+esc(p.note)+"</div>";
+    if(safeRecipeLink(p.link))
+      h+='<div class="reciprow">'+recipeLinkHtml(p.link)
+        +(!(p.ingredients&&p.ingredients.length)
+          ?'<span class="hint">Ingredients are at the recipe link.</span>':"")+"</div>";
     h+='<div class="byline">Proposed by '+esc(p.proposer)
       +(p.decidedBy?" · "+(p.status==="approved"?"approved":"vetoed")+" by "+esc(p.decidedBy):"")
       +"</div>";
     h+=ingredientsHtml(p.ingredients,people);
+    h+=instructionsHtml(p.instructions);
     if(p.status!=="vetoed"&&jackPresent(date,jackW)&&isSoupyMushy(p.mealName,p.ingredients)){
       h+='<div class="warnbox"><strong>Soupy/mushy on a Jack night.</strong> '
         +"Jack doesn't like this texture — Wednesday or Thursday (dad's nights) fit better. "
@@ -971,7 +1081,7 @@ function pickerListHtml(filter){
     if(!meals.length)return;
     h+='<div class="grouphead">Template week '+w+"</div>";
     meals.forEach(function(m){
-      h+='<button type="button" class="pickmeal" data-pick="'+m.id+'">'+esc(m.name)
+      h+='<button type="button" class="pickmeal" data-pick="'+esc(m.id)+'">'+esc(m.name)
         +'<span class="sub">Usually '+DAY_NAMES[m.day]
         +(isSoupyMushy(m.name,m.ingredients)?" · soupy/mushy":"")+"</span></button>";
     });
@@ -981,8 +1091,9 @@ function pickerListHtml(filter){
   if(custom.length){
     h+='<div class="grouphead">Your recipes</div>';
     custom.forEach(function(m){
-      h+='<button type="button" class="pickmeal" data-pick="'+m.id+'">'+esc(m.name)
+      h+='<button type="button" class="pickmeal" data-pick="'+esc(m.id)+'">'+esc(m.name)
         +'<span class="sub">Added by '+esc(m.createdBy||"one of you")
+        +(safeRecipeLink(m.link)?" · recipe link":"")
         +(isSoupyMushy(m.name,m.ingredients)?" · soupy/mushy":"")+"</span></button>";
     });
   }
@@ -1010,7 +1121,9 @@ function shoppingText(){
   let cat=null;
   items.forEach(function(item){
     if(item.category!==cat){cat=item.category;lines.push(cat);}
-    lines.push("- "+formatAmount(item.qty,item.unit)+" "+item.name
+    if(item.isLinkNote)lines.push("- "+item.name+": "+item.link
+      +" ("+item.days.join(", ")+")");
+    else lines.push("- "+formatAmount(item.qty,item.unit)+" "+item.name
       +" ("+item.days.join(", ")+")");
   });
   return lines.join("\n");
@@ -1029,7 +1142,8 @@ function renderShopping(){
     +(pending?" · "+pending+" still waiting on approval":"")+"</p>";
   if(!items.length){
     h+='<div class="card"><h2>Nothing to buy yet</h2><p class="hint">Approve some dinners on the '
-      +"Week tab and their ingredients land here, scaled by each night's headcount.</p></div>";
+      +"Week tab and their ingredients land here, scaled by each night's headcount. "
+      +"A meal saved as just a recipe link shows up here as a reminder to open the link.</p></div>";
     return h;
   }
   const checks=state.checks[currentWeek]||{};
@@ -1037,7 +1151,10 @@ function renderShopping(){
   h+='<div class="card"><div class="jackrow"><div class="grow"><h2>'
     +doneCount+" of "+items.length+' in the cart</h2>'
     +'<p class="hint" style="margin:0">Quantities already include how many people eat each night. '
-    +'Rotisserie chicken and bagged salad: buy the day you eat them.</p></div>'
+    +'Rotisserie chicken and bagged salad: buy the day you eat them.'
+    +(items.some(function(i){return i.isLinkNote;})
+      ?" Meals saved as a recipe link list their ingredients at the link.":"")
+    +'</p></div>'
     +'<button type="button" class="primary" data-action="copy-shopping">Copy list</button></div>';
   let cat=null;
   items.forEach(function(item){
@@ -1048,7 +1165,8 @@ function renderShopping(){
       +'<input type="checkbox" data-check="'+esc(item.key)+'"'+(done?" checked":"")+">"
       +"<span>"+esc(item.name)+"</span></label>"
       +'<span class="days-tag">'+item.days.join(" · ")+"</span>"
-      +'<span class="amt">'+esc(formatAmount(item.qty,item.unit))+"</span></div>";
+      +(item.isLinkNote?recipeLinkHtml(item.link,true)
+        :'<span class="amt">'+esc(formatAmount(item.qty,item.unit))+"</span>")+"</div>";
   });
   h+="</div>";
   return h;
@@ -1060,8 +1178,8 @@ function renderLibrary(){
     +'<p class="custody">Four rotating weeks, plus your own recipes. Tap “Propose” and pick a day.</p>';
   h+='<div class="card"><h2>Your recipes</h2>';
   if(!state.customMeals.length)
-    h+='<p class="hint">None yet. Add a family recipe and the app checks it against Joe\'s rules, '
-      +"suggesting swaps you can accept or keep as-is.</p>";
+    h+='<p class="hint">None yet. Paste a recipe link, or type the ingredients and the app checks '
+      +"them against Joe's rules, suggesting swaps you can accept or keep as-is.</p>";
   state.customMeals.forEach(function(m){h+=libMealHtml(m,"Added by "+(m.createdBy||"one of you"));});
   h+='<div class="actions"><button type="button" class="primary" data-action="custom-open">Add your own recipe</button></div></div>';
   [1,2,3,4].forEach(function(w){
@@ -1079,7 +1197,11 @@ function libMealHtml(m,sub){
     +'<div class="mealname">'+esc(m.name)+"</div>"
     +(m.note?'<div class="mealnote">'+esc(m.note)+"</div>":"")
     +'<div class="byline">'+esc(sub)+"</div>"
+    +(safeRecipeLink(m.link)?'<div class="reciprow">'+recipeLinkHtml(m.link,true)
+      +(!(m.ingredients&&m.ingredients.length)
+        ?'<span class="hint">Ingredients are at the recipe link.</span>':"")+"</div>":"")
     +ingredientsHtml(m.ingredients,2).replace("Ingredients for 2","Ingredients (per 2 people)")
+    +instructionsHtml(m.instructions)
     +'</div><button type="button" class="small primary" data-action="lib-propose" data-id="'
     +esc(m.id)+'">Propose</button></div></div>';
 }
@@ -1100,21 +1222,30 @@ function openDayPick(mealId){
   openSheet(h);
 }
 
-let customDraft=null; /* {name,note,ingredients,suggestions,accepted:{},targetDate,saveToLibrary} */
-function openCustomForm(targetDate){
-  customDraft=null;
+let customDraft=null; /* {name,note,link,instructions,ingredients,suggestions,accepted:{},targetDate,saveToLibrary} */
+function openCustomForm(targetDate,prefill){
+  const v=prefill||{};
+  if(!prefill)customDraft=null;
   openSheet("<h2>Add your own recipe</h2>"
-    +'<p class="hint">Quantities are <strong>per person</strong> — the shopping list scales them by headcount. '
-    +"After you enter it, the app checks the ingredients against Joe's rules and suggests swaps; "
-    +"nothing changes unless you accept it.</p>"
-    +'<label for="cfName">Meal name</label><input id="cfName" placeholder="e.g. Grandma\'s chicken casserole">'
-    +'<label for="cfNote">Note (optional)</label><input id="cfNote" placeholder="Anything worth remembering">'
-    +'<label for="cfIngs">Ingredients, one per line</label>'
-    +'<textarea id="cfIngs" placeholder="0.5 lb boneless skinless chicken thighs&#10;1 cup frozen broccoli&#10;0.5 can canned black beans&#10;2 eggs"></textarea>'
+    +'<p class="hint">Paste a <strong>recipe link</strong> and you can skip the ingredients list '
+    +"entirely \u2014 the shopping list will point at the link. Or type ingredients "
+    +"(quantities are <strong>per person</strong>) and the app checks them against Joe's rules, "
+    +"suggesting swaps; nothing changes unless you accept it.</p>"
+    +'<label for="cfName">Meal name</label><input id="cfName" placeholder="e.g. Grandma\'s chicken casserole" value="'+esc(v.name||"")+'">'
+    +'<label for="cfLink">Recipe link (optional)</label>'
+    +'<input id="cfLink" type="url" inputmode="url" placeholder="Paste a recipe link, e.g. https://\u2026" value="'+esc(v.link||"")+'">'
+    +'<label for="cfNote">Note (optional)</label><input id="cfNote" placeholder="Anything worth remembering" value="'+esc(v.note||"")+'">'
+    +'<label for="cfIngs">Ingredients, one per line (optional if you pasted a link)</label>'
+    +'<textarea id="cfIngs" placeholder="0.5 lb boneless skinless chicken thighs&#10;1 cup frozen broccoli&#10;0.5 can canned black beans&#10;2 eggs">'
+    +esc(v.ingredientsText||"")+"</textarea>"
     +'<p class="hint">Format: quantity, unit, name. Units: lb, oz, cup, tbsp, tsp, can, slice, clove, each. '
-    +"No quantity means 1 each.</p>"
+    +"No quantity means 1 each. Leave this blank when the recipe link has the list.</p>"
+    +'<label for="cfSteps">Prep instructions (optional, one step per line)</label>'
+    +'<textarea id="cfSteps" style="min-height:84px" placeholder="Brown the chicken\u2026&#10;Add everything else and simmer 20 minutes.">'
+    +esc(v.instructions||"")+"</textarea>"
     +'<label style="display:flex;gap:10px;align-items:center;font-weight:500">'
-    +'<input type="checkbox" id="cfSave" checked style="width:24px;height:24px;flex:none;accent-color:var(--sage)">'
+    +'<input type="checkbox" id="cfSave"'+(v.saveToLibrary===false?"":" checked")
+    +' style="width:24px;height:24px;flex:none;accent-color:var(--sage)">'
     +"Save to Your recipes for next time</label>"
     +'<p class="hint" id="cfError" style="color:var(--bad)"></p>'
     +'<div class="actions"><button type="button" class="primary" data-action="custom-check" data-date="'
@@ -1124,12 +1255,24 @@ function openCustomForm(targetDate){
 function customCheck(targetDate){
   const name=document.getElementById("cfName").value.trim();
   const note=document.getElementById("cfNote").value.trim();
-  const parsed=parseIngredientLines(document.getElementById("cfIngs").value);
+  const linkResult=normalizeRecipeLink(document.getElementById("cfLink").value);
+  const instructions=document.getElementById("cfSteps").value.trim();
+  const ingredientsText=document.getElementById("cfIngs").value;
   const err=document.getElementById("cfError");
   if(!name){err.textContent="Give the meal a name.";return;}
-  if(parsed.error){err.textContent=parsed.error;return;}
-  customDraft={name:name,note:note,ingredients:parsed.ingredients,
-    suggestions:checkAgainstRules(parsed.ingredients),accepted:{},
+  if(linkResult.error){err.textContent=linkResult.error;return;}
+  let ingredients=[];
+  if(ingredientsText.trim()){
+    const parsed=parseIngredientLines(ingredientsText);
+    if(parsed.error){err.textContent=parsed.error;return;}
+    ingredients=parsed.ingredients;
+  }else if(!linkResult.link){
+    err.textContent="Paste a recipe link, or add ingredients one per line.";
+    return;
+  }
+  customDraft={name:name,note:note,link:linkResult.link,instructions:instructions,
+    ingredientsText:ingredientsText,ingredients:ingredients,
+    suggestions:checkAgainstRules(ingredients),accepted:{},
     targetDate:targetDate||null,
     saveToLibrary:document.getElementById("cfSave").checked};
   renderCustomReview();
@@ -1137,7 +1280,15 @@ function customCheck(targetDate){
 function renderCustomReview(){
   const d=customDraft;
   let h="<h2>"+esc(d.name)+"</h2>";
-  if(!d.suggestions.length){
+  if(safeRecipeLink(d.link))
+    h+='<div class="reciprow">'+recipeLinkHtml(d.link)
+      +'<span class="hint">'+esc(safeRecipeLink(d.link))+"</span></div>";
+  if(!d.ingredients.length){
+    h+='<p class="hint">No ingredients typed \u2014 they live at the recipe link, so there is '
+      +"nothing to check against Joe's rules. The shopping list will remind you to open the link. "
+      +(isSoupyMushy(d.name,[])
+        ?"Heads-up: the name reads soupy/mushy, so it'll warn on Jack nights.":"")+"</p>";
+  }else if(!d.suggestions.length){
     h+='<p class="hint">Clean against Joe\'s rules — no swaps to suggest. '
       +(isSoupyMushy(d.name,d.ingredients)
         ?"Heads-up: this reads soupy/mushy, so it'll warn on Jack nights.":"")+"</p>";
@@ -1154,10 +1305,13 @@ function renderCustomReview(){
         +(!accepted?' class="on"':"")+">Keep as-is</button></div></div>";
     });
   }
-  h+='<div class="grouphead">Final ingredients (per person)</div><ul style="margin:4px 0;padding-left:20px">'
-    +finalCustomIngredients().map(function(i){
-        return "<li>"+esc(formatAmount(i.qty,i.unit))+" "+esc(i.name)+"</li>";}).join("")
-    +"</ul>";
+  if(d.ingredients.length){
+    h+='<div class="grouphead">Final ingredients (per person)</div><ul style="margin:4px 0;padding-left:20px">'
+      +finalCustomIngredients().map(function(i){
+          return "<li>"+esc(formatAmount(i.qty,i.unit))+" "+esc(i.name)+"</li>";}).join("")
+      +"</ul>";
+  }
+  if(d.instructions)h+=instructionsHtml(d.instructions);
   if(!d.targetDate){
     h+='<label for="cfDay">Propose it for</label><select id="cfDay">'
       +'<option value="">Just save it — don\'t propose yet</option>';
@@ -1188,10 +1342,12 @@ function customSave(){
   const d=customDraft;if(!d)return;
   const ingredients=finalCustomIngredients();
   const meal={id:"custom-"+Date.now().toString(36)+Math.floor(Math.random()*999),
-    name:d.name,note:d.note,ingredients:ingredients,createdBy:me,custom:true};
+    name:d.name,note:d.note,link:safeRecipeLink(d.link),instructions:d.instructions||"",
+    ingredients:ingredients,createdBy:me,custom:true};
   if(d.saveToLibrary||!d.targetDate){
     state.customMeals.push(meal);saveLocal();
-    sbUpsert("meals",{id:meal.id,name:meal.name,note:meal.note,template_week:null,
+    sbUpsert("meals",{id:meal.id,name:meal.name,
+      note:packNote(meal.note,meal.link,meal.instructions),template_week:null,
       sort_order:0,ingredients:ingredients,created_by:me,
       updated_at:new Date().toISOString()},"id");
   }
@@ -1318,7 +1474,7 @@ function handleAction(el){
     case "lib-propose":openDayPick(el.getAttribute("data-id"));break;
     case "custom-open":openCustomForm(sheetDate);break;
     case "custom-check":customCheck(date||null);break;
-    case "custom-back":openCustomForm(customDraft?customDraft.targetDate:null);break;
+    case "custom-back":openCustomForm(customDraft?customDraft.targetDate:null,customDraft);break;
     case "custom-save":customSave();break;
     case "sheet-close":closeSheet();break;
     case "copy-shopping":copyText(shoppingText(),"Shopping list copied.");break;
