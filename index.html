@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Meal Picker</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9f0e7; --bg2:#dde8da; --card:#f7faf5; --card2:#eef4ea;
+    --ink:#1c2b1f; --muted:#5a6d5e; --line:#c4d4c2;
+    --sage:#4e7d5a; --sage-ink:#ffffff; --sage-soft:#d7e6d4;
+    --warn-bg:#fdf0d8; --warn-ink:#7a5410; --warn-line:#e3c078;
+    --bad:#b3402e; --bad-bg:#f9e2dc; --good:#35704a; --good-bg:#dcefe0;
+    --shadow:0 1px 3px rgba(28,43,31,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1810; --bg2:#0a120c; --card:#16241a; --card2:#1b2c20;
+      --ink:#e6efe4; --muted:#9db3a1; --line:#2c4232;
+      --sage:#7fb08c; --sage-ink:#0d1810; --sage-soft:#22392a;
+      --warn-bg:#3a2f14; --warn-ink:#f0cd82; --warn-line:#6b5620;
+      --bad:#f0957f; --bad-bg:#3d211b; --good:#8fd0a4; --good-bg:#1d3526;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:14px 14px 48px}
+  button{font:inherit;cursor:pointer;min-height:42px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card2);color:var(--ink);padding:8px 16px;font-weight:600}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--sage);border-color:var(--sage);color:var(--sage-ink)}
+  button.danger{color:var(--bad)}
+  button.small{min-height:38px;padding:5px 13px;font-size:.92rem}
+  button:disabled{opacity:.45;cursor:default}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+  textarea{min-height:110px;resize:vertical}
+  label{font-weight:600;font-size:.92rem;display:block;margin:14px 0 5px}
+  .hint{color:var(--muted);font-size:.88rem}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+  .card h2{font-size:1.15rem;margin-bottom:4px}
+  /* identity + tabs */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:10px 0 8px;margin:0 -14px;padding-left:14px;padding-right:14px;
+    border-bottom:1px solid var(--line)}
+  .identity{display:flex;background:var(--card2);border:1px solid var(--line);
+    border-radius:999px;padding:4px;max-width:380px}
+  .identity button{flex:1;border:0;background:transparent;color:var(--muted);min-height:42px}
+  .identity button.on{background:var(--sage);color:var(--sage-ink)}
+  .tabs{display:flex;gap:5px;margin-top:10px}
+  .tabs button{flex:1 1 0;min-width:0;border-radius:999px;min-height:40px;
+    padding:6px 1px;font-size:.87rem;white-space:nowrap}
+  .tabs button.on{background:var(--sage);border-color:var(--sage);color:var(--sage-ink)}
+  .syncnote{margin-top:8px;font-size:.86rem;color:var(--muted);display:flex;gap:7px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--warn-line);flex:none}
+  .dot.ok{background:var(--good)}
+  /* week header */
+  .weekhead{display:flex;align-items:center;gap:10px;margin:20px 0 2px}
+  .weekhead .nav{width:46px;height:46px;flex:none;border-radius:50%;font-size:1.3rem;padding:0}
+  .weekhead .titles{flex:1;text-align:center;min-width:0}
+  .weekhead h1{font-size:clamp(1.5rem,5.5vw,2.1rem)}
+  .custody{color:var(--muted);text-align:center;font-size:.95rem;margin:2px 8px 6px}
+  .thisweek{display:block;margin:6px auto 0}
+  .templaterow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .templaterow button{flex:1 1 70px;white-space:nowrap;padding:8px 6px}
+  .jackrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .jackrow .grow{flex:1;min-width:180px}
+  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);min-height:40px;padding:6px 14px}
+  .seg button.on{background:var(--sage);color:var(--sage-ink)}
+  /* day cards */
+  .days{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+  @media(min-width:760px){.days{grid-template-columns:1fr 1fr}.day.sun{grid-column:span 2}}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:15px 16px;box-shadow:var(--shadow)}
+  .day.today{border-color:var(--sage);border-width:2px}
+  .daytop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .daytop h3{font-size:1.25rem}
+  .daytop .date{color:var(--muted)}
+  .badge{font-size:.76rem;font-weight:700;letter-spacing:.02em;border-radius:999px;
+    padding:3px 9px;background:var(--sage-soft);color:var(--ink)}
+  .badge.prep{background:var(--warn-bg);color:var(--warn-ink)}
+  .badge.approved{background:var(--good-bg);color:var(--good)}
+  .badge.vetoed{background:var(--bad-bg);color:var(--bad)}
+  .badge.pending{background:var(--warn-bg);color:var(--warn-ink)}
+  .who{color:var(--muted);font-size:.9rem;margin:3px 0 10px}
+  .headcount{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .headcount .lbl{font-size:.9rem;color:var(--muted);font-weight:600}
+  .hc{display:flex;gap:5px}
+  .hc button{width:42px;height:42px;padding:0;border-radius:50%}
+  .hc button.on{background:var(--sage);border-color:var(--sage);color:var(--sage-ink)}
+  .mealname{font-size:1.08rem;font-weight:700;line-height:1.3}
+  .mealnote{color:var(--muted);font-size:.92rem;margin-top:3px}
+  .byline{color:var(--muted);font-size:.88rem;margin-top:7px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .actions button{flex:1 1 auto}
+  .empty{color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;
+    padding:14px;text-align:center}
+  .warnbox{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+    border-radius:14px;padding:11px 13px;margin-top:12px;font-size:.93rem}
+  .warnbox button{margin-top:9px;background:transparent;border-color:var(--warn-line);color:var(--warn-ink)}
+  details.ings{margin-top:10px}
+  details.ings summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:36px;
+    display:flex;align-items:center;font-size:.92rem}
+  details.ings ul{margin:4px 0 2px;padding-left:20px;color:var(--muted);font-size:.92rem}
+  /* shopping */
+  .shopcat h3{font-size:1.05rem;margin:18px 0 6px}
+  .shopitem{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .shopitem label{margin:0;font-weight:500;flex:1;display:flex;gap:12px;align-items:center;cursor:pointer;min-height:38px}
+  .shopitem input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--sage)}
+  .shopitem .amt{font-weight:700;white-space:nowrap}
+  .shopitem .days-tag{color:var(--muted);font-size:.82rem;white-space:nowrap}
+  .shopitem.done label span{text-decoration:line-through;color:var(--muted)}
+  /* library */
+  .libmeal{padding:12px 2px;border-bottom:1px solid var(--line)}
+  .libmeal:last-child{border-bottom:0}
+  .libmeal .row{display:flex;gap:10px;align-items:flex-start}
+  .libmeal .grow{flex:1;min-width:0}
+  /* rules / setup */
+  .rules h3{margin:20px 0 6px;font-size:1.1rem}
+  .rules ul{margin:4px 0;padding-left:20px}
+  .rules li{margin:4px 0}
+  pre.sql{background:var(--card2);border:1px solid var(--line);border-radius:14px;
+    padding:13px;font-size:.78rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  ol.steps{padding-left:22px} ol.steps li{margin:8px 0}
+  code{background:var(--card2);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+  /* modal sheet */
+  .overlay{position:fixed;inset:0;background:rgba(6,12,8,.55);z-index:50;display:none}
+  .overlay.open{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;
+    background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px
+    calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:760px){.sheet{left:50%;right:auto;transform:translateX(-50%);
+    width:min(640px,94vw);bottom:24px;border-radius:22px}}
+  .sheet h2{font-size:1.3rem;margin-bottom:4px}
+  .pickmeal{display:block;width:100%;text-align:left;border-radius:14px;margin:7px 0;
+    padding:12px 14px;background:var(--card2);min-height:48px}
+  .pickmeal .sub{display:block;color:var(--muted);font-weight:400;font-size:.88rem;margin-top:2px}
+  .grouphead{font-weight:700;color:var(--muted);margin:16px 0 4px;font-size:.9rem;
+    text-transform:uppercase;letter-spacing:.06em}
+  .daypick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .daypick button{flex:1 1 40px;padding:8px 4px}
+  .sugg{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:14px;
+    padding:12px 14px;margin:10px 0;color:var(--warn-ink)}
+  .sugg .seg{margin-top:9px;background:var(--card)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;z-index:80;
+    font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
+  .toast.show{opacity:1}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="identity" role="group" aria-label="Who is using this phone">
+      <button id="idJoe" type="button">I'm Joe</button>
+      <button id="idJamie" type="button">I'm Jamie</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="week" class="on">Week</button>
+      <button type="button" data-tab="shopping">Shopping</button>
+      <button type="button" data-tab="library">Meals</button>
+      <button type="button" data-tab="rules">Rules</button>
+      <button type="button" data-tab="setup">Setup</button>
+    </div>
+    <div class="syncnote"><span class="dot" id="syncDot"></span><span id="syncText">Checking sync…</span></div>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SYNC CONFIG — paste your Supabase project values here.
+   Supabase dashboard → Project Settings → API:
+     SUPABASE_URL      = "Project URL"   (https://xxxx.supabase.co)
+     SUPABASE_ANON_KEY = "anon public" key
+   Until these are filled in (or entered on the Setup tab), the app
+   saves on this device only and shows a "not synced" note.
+   ===================================================================== */
+const SUPABASE_URL = "https://hkfrvrobznxluqbvyqyr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_96lzYcigO1AmW9zxV7WoUw_iT4bkUyp";
+
+/* ---------- seeded meals: four rotating weeks, qty per person ---------- */
+function ing(name, qty, unit, category, shop) {
+  return { name: name, qty: qty, unit: unit, category: category, shop: shop !== false };
+}
+const SEED_MEALS = [
+  /* Week 1 — Tue/Wed swapped from the first draft so chili lands on a
+     Jack-at-dad's night, and Tuesday's cauliflower is roasted, not mash. */
+  { id:"w1-mon", week:1, day:0, name:"Sheet-pan chicken thighs, carrots, onions & green beans",
+    note:"Boneless thighs, everything on one pan. Cook extra chicken for lunches.",
+    ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("frozen green beans",4,"oz","Frozen"),ing("olive oil",1,"tsp","Pantry"),ing("garlic powder",0.5,"tsp","Pantry")] },
+  { id:"w1-tue", week:1, day:1, name:"Pork loin chops, roasted cauliflower & broccoli",
+    note:"Roasted florets instead of mash — Jack-safe texture.",
+    ingredients:[ing("pork loin chops",0.5,"lb","Meat & deli"),ing("frozen cauliflower",6,"oz","Frozen"),ing("frozen broccoli",4,"oz","Frozen"),ing("olive oil",1,"tsp","Pantry"),ing("garlic powder",0.5,"tsp","Pantry")] },
+  { id:"w1-wed", week:1, day:2, name:"Turkey chili with beans & diced tomatoes",
+    note:"Big pot — quantities cover Friday's leftover chili too. Wednesday on purpose: Jack's at his dad's.",
+    ingredients:[ing("ground turkey",8,"oz","Meat & deli"),ing("canned kidney beans",0.5,"can","Pantry"),ing("canned black beans",0.5,"can","Pantry"),ing("canned diced tomatoes",0.5,"can","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("chili powder",1,"tsp","Pantry"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("sour cream",1,"tbsp","Dairy & eggs")] },
+  { id:"w1-thu", week:1, day:3, name:"Rotisserie chicken, salad & small baked potato",
+    note:"Zero-effort night. Buy the chicken and salad the same day; get enough chicken for Saturday's stir-fry.",
+    ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("bagged salad",1.5,"cup","Produce"),ing("russet potato (small)",1,"each","Produce"),ing("salad dressing",1,"tbsp","Pantry")] },
+  { id:"w1-fri", week:1, day:4, name:"Leftover chili",
+    note:"From Wednesday's pot. If Jack's with us this weekend, freeze it and pick something else.",
+    ingredients:[ing("leftover turkey chili",1,"serving","Other",false),ing("shredded cheddar",1,"oz","Dairy & eggs",false),ing("sour cream",1,"tbsp","Dairy & eggs",false)] },
+  { id:"w1-sat", week:1, day:5, name:"Chicken stir-fry (no peppers)",
+    note:"Uses Thursday's leftover rotisserie chicken. Pick a frozen veg blend without peppers.",
+    ingredients:[ing("leftover rotisserie chicken",4,"oz","Meat & deli",false),ing("frozen stir-fry vegetables (no peppers)",6,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("soy sauce",1,"tbsp","Pantry"),ing("garlic",1,"clove","Produce")] },
+  { id:"w1-sun", week:1, day:6, name:"Eggs & turkey sausage",
+    note:"Breakfast for dinner, or swap in fridge cleanout leftovers.",
+    ingredients:[ing("eggs",3,"each","Dairy & eggs"),ing("turkey sausage",2,"link","Meat & deli"),ing("whole wheat bread",1,"slice","Bakery"),ing("shredded cheddar",1,"oz","Dairy & eggs")] },
+  /* Week 2 */
+  { id:"w2-mon", week:2, day:0, name:"Turkey meatballs, marinara & green beans", note:"",
+    ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("marinara sauce",0.5,"cup","Pantry"),ing("frozen green beans",4,"oz","Frozen"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("Italian seasoning",0.5,"tsp","Pantry")] },
+  { id:"w2-tue", week:2, day:1, name:"Chicken fajita bowls (no peppers)",
+    note:"Onion, black beans and cheese do the work peppers usually would.",
+    ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("yellow onion",0.5,"each","Produce"),ing("canned black beans",0.5,"can","Pantry"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("salsa",0.25,"cup","Pantry"),ing("sour cream",1,"tbsp","Dairy & eggs"),ing("fajita seasoning",1,"tsp","Pantry")] },
+  { id:"w2-wed", week:2, day:2, name:"Slow-cooker pork loin, carrots, onions & cabbage slaw",
+    note:"Set it in the morning, dinner's done when you get home.",
+    ingredients:[ing("pork loin",0.5,"lb","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("cabbage slaw mix",1,"cup","Produce"),ing("apple cider vinegar",1,"tbsp","Pantry"),ing("olive oil",1,"tsp","Pantry")] },
+  { id:"w2-thu", week:2, day:3, name:"Rotisserie chicken, broccoli & sweet potato",
+    note:"Buy the chicken the same day.",
+    ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("frozen broccoli",4,"oz","Frozen"),ing("sweet potato",1,"each","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
+  { id:"w2-fri", week:2, day:4, name:"Tuna melts (open-face) & salad",
+    note:"Tuna is the one fish that works.",
+    ingredients:[ing("canned tuna",0.5,"can","Pantry"),ing("whole wheat bread",1,"slice","Bakery"),ing("sliced cheese",1,"slice","Dairy & eggs"),ing("mayo",1,"tbsp","Pantry"),ing("celery",0.5,"stalk","Produce"),ing("bagged salad",1.5,"cup","Produce")] },
+  { id:"w2-sat", week:2, day:5, name:"Egg roll in a bowl",
+    note:"Ground turkey, cabbage and carrots with soy and ginger. Jack likes this one.",
+    ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("cabbage slaw mix",2,"cup","Produce"),ing("carrots",0.125,"lb","Produce"),ing("soy sauce",1,"tbsp","Pantry"),ing("ground ginger",0.5,"tsp","Pantry"),ing("garlic",1,"clove","Produce"),ing("sesame oil",1,"tsp","Pantry")] },
+  { id:"w2-sun", week:2, day:6, name:"Leftover cleanout",
+    note:"Whatever's in the fridge. An egg on top fixes most of it.",
+    ingredients:[ing("leftovers",1,"serving","Other",false),ing("eggs",1,"each","Dairy & eggs")] },
+  /* Week 3 */
+  { id:"w3-mon", week:3, day:0, name:"Beef & broccoli with cauliflower rice", note:"",
+    ingredients:[ing("lean beef strips",6,"oz","Meat & deli"),ing("frozen broccoli",6,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("soy sauce",1,"tbsp","Pantry"),ing("garlic",1,"clove","Produce"),ing("ground ginger",0.5,"tsp","Pantry"),ing("sesame oil",1,"tsp","Pantry")] },
+  { id:"w3-tue", week:3, day:1, name:"Chicken parmesan style with side salad",
+    note:"Boneless chicken, marinara and mozzarella — no breading.",
+    ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("marinara sauce",0.5,"cup","Pantry"),ing("shredded mozzarella",1,"oz","Dairy & eggs"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("bagged salad",1.5,"cup","Produce"),ing("Italian seasoning",0.5,"tsp","Pantry")] },
+  { id:"w3-wed", week:3, day:2, name:"Turkey taco bowls",
+    note:"Lettuce, cheese, salsa, black beans and sour cream over seasoned turkey.",
+    ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("shredded lettuce",2,"cup","Produce"),ing("shredded cheddar",1,"oz","Dairy & eggs"),ing("salsa",0.25,"cup","Pantry"),ing("canned black beans",0.5,"can","Pantry"),ing("sour cream",1,"tbsp","Dairy & eggs"),ing("taco seasoning",1,"tsp","Pantry")] },
+  { id:"w3-thu", week:3, day:3, name:"Rotisserie chicken, green beans & small baked potato",
+    note:"Buy the chicken the same day.",
+    ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("frozen green beans",4,"oz","Frozen"),ing("russet potato (small)",1,"each","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
+  { id:"w3-fri", week:3, day:4, name:"Pork chops with apples & onions, cabbage slaw", note:"",
+    ingredients:[ing("pork loin chops",0.5,"lb","Meat & deli"),ing("apple",0.5,"each","Produce"),ing("yellow onion",0.5,"each","Produce"),ing("cabbage slaw mix",1,"cup","Produce"),ing("apple cider vinegar",1,"tbsp","Pantry"),ing("butter",1,"tbsp","Dairy & eggs")] },
+  { id:"w3-sat", week:3, day:5, name:"Chicken soup",
+    note:"Boneless thighs, carrots, celery and onion in broth. Freezes well. Soupy — best on a Jack-at-dad's night.",
+    ingredients:[ing("boneless skinless chicken thighs",6,"oz","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("celery",1,"stalk","Produce"),ing("yellow onion",0.25,"each","Produce"),ing("chicken broth",1.5,"cup","Pantry"),ing("garlic",1,"clove","Produce"),ing("dried thyme",0.5,"tsp","Pantry")] },
+  { id:"w3-sun", week:3, day:6, name:"Meatloaf, cauliflower mash & carrots",
+    note:"Lean ground beef; sugar-free ketchup on top.",
+    ingredients:[ing("lean ground beef",6,"oz","Meat & deli"),ing("eggs",0.5,"each","Dairy & eggs"),ing("breadcrumbs",2,"tbsp","Pantry"),ing("sugar-free ketchup",1,"tbsp","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("frozen cauliflower",6,"oz","Frozen"),ing("carrots",0.25,"lb","Produce"),ing("butter",1,"tbsp","Dairy & eggs")] },
+  /* Week 4 */
+  { id:"w4-mon", week:4, day:0, name:"BBQ chicken thighs, coleslaw & green beans",
+    note:"Boneless thighs with sugar-free BBQ sauce.",
+    ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("sugar-free BBQ sauce",0.25,"cup","Pantry"),ing("cabbage slaw mix",1,"cup","Produce"),ing("frozen green beans",4,"oz","Frozen"),ing("mayo",1,"tbsp","Pantry"),ing("apple cider vinegar",1,"tsp","Pantry")] },
+  { id:"w4-tue", week:4, day:1, name:"Unstuffed cabbage roll skillet",
+    note:"Ground turkey, cabbage, diced tomatoes and onion with a small portion of rice. Mushy — the app will suggest moving it off a Jack night.",
+    ingredients:[ing("ground turkey",6,"oz","Meat & deli"),ing("cabbage slaw mix",2,"cup","Produce"),ing("canned diced tomatoes",0.5,"can","Pantry"),ing("yellow onion",0.25,"each","Produce"),ing("cooked rice (small portion)",0.5,"cup","Pantry"),ing("garlic",1,"clove","Produce")] },
+  { id:"w4-wed", week:4, day:2, name:"Light chicken alfredo, broccoli & cauliflower rice", note:"",
+    ingredients:[ing("boneless skinless chicken thighs",0.5,"lb","Meat & deli"),ing("frozen broccoli",4,"oz","Frozen"),ing("frozen cauliflower rice",4,"oz","Frozen"),ing("light alfredo sauce",0.33,"cup","Pantry"),ing("grated parmesan",0.5,"oz","Dairy & eggs"),ing("garlic powder",0.5,"tsp","Pantry")] },
+  { id:"w4-thu", week:4, day:3, name:"Rotisserie chicken, roasted carrots & salad",
+    note:"Buy the chicken the same day.",
+    ingredients:[ing("rotisserie chicken",0.25,"each","Meat & deli"),ing("carrots",0.25,"lb","Produce"),ing("bagged salad",1.5,"cup","Produce"),ing("olive oil",1,"tsp","Pantry"),ing("salad dressing",1,"tbsp","Pantry")] },
+  { id:"w4-fri", week:4, day:4, name:"Salisbury steak patties, onion gravy, cauliflower mash & peas", note:"",
+    ingredients:[ing("lean ground beef",6,"oz","Meat & deli"),ing("yellow onion",0.5,"each","Produce"),ing("beef broth",0.5,"cup","Pantry"),ing("frozen cauliflower",6,"oz","Frozen"),ing("frozen peas",4,"oz","Frozen"),ing("butter",1,"tbsp","Dairy & eggs"),ing("Worcestershire sauce",1,"tsp","Pantry")] },
+  { id:"w4-sat", week:4, day:5, name:"Chicken quesadillas & side salad",
+    note:"Low-carb tortillas, cheese, onion and salsa.",
+    ingredients:[ing("boneless skinless chicken thighs",6,"oz","Meat & deli"),ing("low-carb tortillas",1,"each","Bakery"),ing("shredded cheddar",1.5,"oz","Dairy & eggs"),ing("yellow onion",0.25,"each","Produce"),ing("salsa",0.25,"cup","Pantry"),ing("bagged salad",1.5,"cup","Produce"),ing("sour cream",1,"tbsp","Dairy & eggs")] },
+  { id:"w4-sun", week:4, day:6, name:"Pulled pork loin, coleslaw & pickles",
+    note:"Slow cooker, sugar-free BBQ sauce. Mushy — best when Jack's at his dad's.",
+    ingredients:[ing("pork loin",0.5,"lb","Meat & deli"),ing("sugar-free BBQ sauce",0.25,"cup","Pantry"),ing("cabbage slaw mix",1,"cup","Produce"),ing("dill pickles",0.25,"cup","Pantry"),ing("mayo",1,"tbsp","Pantry"),ing("apple cider vinegar",1,"tsp","Pantry")] }
+];
+
+const RULES_TEXT = [
+"Joe's food rules — for meal planning",
+"",
+"The short version",
+"- Type 2 diabetes, on Mounjaro 2.5 mg weekly. Small portions, protein first, stop before full (full is where the nausea lives). Smallest portions on injection day and the day after.",
+"- Almost never eats breakfast — lunch is meal one, and it should be protein-heavy. Small protein snack in the afternoon only if hungry (boiled egg, cottage cheese, cheese stick, peanuts).",
+"- Cheap and easy wins. Batch cooking and leftovers are features, not failures. Prep days: Sunday and Wednesday. Rotisserie chicken and bagged salad get bought the day they're eaten.",
+"- Plate split: half non-starchy veg, quarter protein, quarter carbs, carbs eaten last. Walk 10–15 minutes after eating when possible. Go easy on fried/greasy food. Add fiber gradually.",
+"- Sick days: small, bland, frequent — broth, toast, applesauce, ginger tea, electrolytes. Don't lie down right after eating.",
+"",
+"Never",
+"- Mushrooms, in anything.",
+"- Peppers, in anything — especially raw. (Check frozen stir-fry blends.)",
+"- Squash and zucchini.",
+"- Whole or raw tomatoes. Diced tomatoes in sauces and chili are fine.",
+"- Fish — except tuna, which is fine.",
+"- Bone-in chicken — except rotisserie chicken, which is fine. Boneless skinless thighs are the default.",
+"",
+"Fine / encouraged",
+"- Boneless skinless chicken thighs, ground turkey, pork loin and chops, eggs, canned tuna.",
+"- Frozen vegetables (green beans, broccoli, cauliflower), cabbage and slaw, carrots, onions, celery.",
+"- Beans and lentils — great for blood sugar, just ramp up slowly.",
+"- Cauliflower mash or cauliflower rice instead of a big pile of starch; a small potato or small rice portion is OK, eaten last.",
+"",
+"Drinks",
+"- Diet soda is fine — no sugar, doesn't spike glucose. (Headaches without it are caffeine withdrawal; not worth it.)",
+"- Juice is a rare, small thing — it hits blood sugar like soda. Whole fruit instead.",
+"- Milk is OK with a meal; count it as part of that meal's carbs. Flavored milk is a sugar drink, skip it.",
+"- Sugary drinks: out, no issue.",
+"",
+"Who's eating (headcounts)",
+"- Base: Joe and Jamie = 2.",
+"- Jay and Noah: every other week, Sunday to Sunday (with us Dec 20–26, 2026, alternating). Their weeks are 4-person nights before Jack.",
+"- Jack: with Jamie Mon/Tue, with his dad Wed/Thu, alternating Fri–Sun weekends (set the toggle each week).",
+"- So a night is 2, 3, 4, or 5 people. The app defaults each day from custody; either of us can override.",
+"- Jack doesn't like soupy or mushy food (soups, chili, unstuffed cabbage skillet, pulled pork, heavy mash). Egg roll in a bowl and other non-soupy Asian meals are fine — he likes those. On Jack days the app warns and offers a swap to Wednesday or Thursday. Either of us can override.",
+"",
+"The four rotating weeks",
+"- Week 1: sheet-pan chicken thighs · pork chops & roasted cauliflower · turkey chili (Wed, Jack's at dad's) · rotisserie chicken · leftover chili · chicken stir-fry · eggs & turkey sausage.",
+"- Week 2: turkey meatballs · chicken fajita bowls (no peppers) · slow-cooker pork loin · rotisserie chicken · tuna melts · egg roll in a bowl · leftover cleanout.",
+"- Week 3: beef & broccoli · chicken parmesan style · turkey taco bowls · rotisserie chicken · pork chops with apples & onions · chicken soup · meatloaf.",
+"- Week 4: BBQ chicken thighs (sugar-free sauce) · unstuffed cabbage roll skillet · light chicken alfredo · rotisserie chicken · salisbury steak patties · chicken quesadillas (low-carb tortillas) · pulled pork loin."
+].join("\n");
+
+const SETUP_SQL = [
+"-- Meal Picker tables — paste this whole block into Supabase → SQL Editor → Run.",
+"create table if not exists public.proposals (",
+"  week_start text not null,",
+"  day_date   text not null,",
+"  meal_id    text,",
+"  meal_name  text not null,",
+"  note       text not null default '',",
+"  ingredients jsonb not null default '[]'::jsonb,",
+"  proposer   text not null,",
+"  status     text not null default 'pending',",
+"  decided_by text,",
+"  updated_at timestamptz not null default now(),",
+"  primary key (week_start, day_date)",
+");",
+"",
+"create table if not exists public.day_settings (",
+"  week_start text not null,",
+"  day_date   text not null,",
+"  headcount  int,",
+"  jack_weekend boolean,",
+"  updated_at timestamptz not null default now(),",
+"  primary key (week_start, day_date)",
+");",
+"",
+"create table if not exists public.meals (",
+"  id text primary key,",
+"  name text not null,",
+"  note text not null default '',",
+"  template_week int,",
+"  sort_order int not null default 0,",
+"  ingredients jsonb not null default '[]'::jsonb,",
+"  created_by text,",
+"  updated_at timestamptz not null default now()",
+");",
+"",
+"create table if not exists public.shopping_checks (",
+"  week_start text not null,",
+"  item_key   text not null,",
+"  checked    boolean not null default false,",
+"  updated_at timestamptz not null default now(),",
+"  primary key (week_start, item_key)",
+");",
+"",
+"-- Two-person family app behind an unlisted link: let the anon key",
+"-- read and write these four tables, nothing else.",
+"alter table public.proposals       enable row level security;",
+"alter table public.day_settings    enable row level security;",
+"alter table public.meals           enable row level security;",
+"alter table public.shopping_checks enable row level security;",
+"",
+"drop policy if exists \"family all\" on public.proposals;",
+"drop policy if exists \"family all\" on public.day_settings;",
+"drop policy if exists \"family all\" on public.meals;",
+"drop policy if exists \"family all\" on public.shopping_checks;",
+"",
+"create policy \"family all\" on public.proposals",
+"  for all to anon using (true) with check (true);",
+"create policy \"family all\" on public.day_settings",
+"  for all to anon using (true) with check (true);",
+"create policy \"family all\" on public.meals",
+"  for all to anon using (true) with check (true);",
+"create policy \"family all\" on public.shopping_checks",
+"  for all to anon using (true) with check (true);",
+"",
+"grant select, insert, update, delete",
+"  on public.proposals, public.day_settings, public.meals, public.shopping_checks",
+"  to anon;"
+].join("\n");
+
+/* ---------- dates & custody ---------- */
+const DAY_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAY_FULL = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseKey(k){const p=k.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function addDaysKey(k,n){const d=parseKey(k);d.setDate(d.getDate()+n);return dateKey(d);}
+function mondayKey(d){const c=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const dow=c.getDay();c.setDate(c.getDate()+(dow===0?-6:1-dow));return dateKey(c);}
+function defaultWeekStart(){const now=new Date();const m=mondayKey(now);
+  return now.getDay()===0?addDaysKey(m,7):m;}
+function weekLabel(ws){const s=parseKey(ws),e=parseKey(addDaysKey(ws,6));
+  return s.getMonth()===e.getMonth()
+    ? MONTHS[s.getMonth()]+" "+s.getDate()+"–"+e.getDate()
+    : MONTHS[s.getMonth()]+" "+s.getDate()+" – "+MONTHS[e.getMonth()]+" "+e.getDate();}
+function dayLabel(k){const d=parseKey(k);return MONTHS[d.getMonth()]+" "+d.getDate();}
+
+/* Jay & Noah: every other week Sun–Sun, with Joe & Jamie Dec 20–26, 2026. */
+const JAY_NOAH_ANCHOR = "2026-12-20";
+function jayNoahPresent(key){
+  const diff=Math.round((parseKey(key)-parseKey(JAY_NOAH_ANCHOR))/86400000);
+  const block=Math.floor(diff/7);
+  return ((block%2)+2)%2===0;
+}
+/* Jack: Jamie Mon/Tue, dad Wed/Thu, alternating Fri–Sun (per-week toggle). */
+function jackPresent(key,jackWeekend){
+  const dow=parseKey(key).getDay();
+  if(dow===1||dow===2)return true;
+  if(dow===3||dow===4)return false;
+  return jackWeekend===true;
+}
+function defaultHeadcount(key,jackWeekend){
+  return 2+(jayNoahPresent(key)?2:0)+(jackPresent(key,jackWeekend)?1:0);
+}
+function whoEating(key,jackWeekend){
+  const who=["Joe","Jamie"];
+  if(jayNoahPresent(key))who.push("Jay","Noah");
+  if(jackPresent(key,jackWeekend))who.push("Jack");
+  return who;
+}
+function isPrepDay(key){const dow=parseKey(key).getDay();return dow===0||dow===3;}
+
+/* Jack doesn't like soupy/mushy. Egg roll in a bowl is fine. */
+function isSoupyMushy(name,ingredients){
+  const hay=[name].concat((ingredients||[]).map(function(i){return i.name;})).join(" ").toLowerCase();
+  if(hay.indexOf("egg roll in a bowl")>-1)return false;
+  return /soup|chili|stew|unstuffed cabbage|pulled pork|cauliflower mash|mashed/.test(hay);
+}
+
+/* ---------- quantities & shopping list ---------- */
+const FRACTIONS=[[0.125,"⅛"],[0.25,"¼"],[1/3,"⅓"],[0.5,"½"],[2/3,"⅔"],[0.75,"¾"]];
+function formatQty(q){
+  const r=Math.round(q*100)/100,whole=Math.floor(r),frac=r-whole;
+  for(let i=0;i<FRACTIONS.length;i++){
+    if(Math.abs(frac-FRACTIONS[i][0])<0.02)return whole>0?whole+FRACTIONS[i][1]:FRACTIONS[i][1];
+  }
+  return frac<0.02?String(whole):String(r);
+}
+const PLURALS={can:"cans",slice:"slices",clove:"cloves",link:"links",stalk:"stalks",cup:"cups",serving:"servings",bag:"bags",pack:"packs"};
+function formatAmount(qty,unit){
+  if(unit==="each")return formatQty(qty)+" ×";
+  const label=(qty!==1&&PLURALS[unit])?PLURALS[unit]:unit;
+  return formatQty(qty)+" "+label;
+}
+const CATEGORY_ORDER=["Produce","Meat & deli","Dairy & eggs","Frozen","Bakery","Pantry","Other"];
+function buildShoppingList(weekStart){
+  const byKey={};
+  for(let i=0;i<7;i++){
+    const date=addDaysKey(weekStart,i);
+    const p=state.proposals[date];
+    if(!p||p.status!=="approved")continue;
+    const people=headcountFor(date);
+    (p.ingredients||[]).forEach(function(item){
+      if(item.shop===false)return;
+      const key=item.name.trim().toLowerCase()+"|"+item.unit.trim().toLowerCase();
+      if(byKey[key]){byKey[key].qty+=item.qty*people;
+        if(byKey[key].days.indexOf(DAY_NAMES[i])<0)byKey[key].days.push(DAY_NAMES[i]);}
+      else byKey[key]={key:key,name:item.name.trim(),qty:item.qty*people,
+        unit:item.unit.trim(),category:item.category||"Other",days:[DAY_NAMES[i]]};
+    });
+  }
+  return Object.keys(byKey).map(function(k){return byKey[k];}).sort(function(a,b){
+    const c=CATEGORY_ORDER.indexOf(a.category)-CATEGORY_ORDER.indexOf(b.category);
+    return c!==0?c:a.name.localeCompare(b.name);
+  });
+}
+
+/* ---------- custom recipe parsing + rules check ---------- */
+const CATEGORY_HINTS=[
+  ["Meat & deli",["chicken","turkey","pork","beef","sausage","bacon","ham","deli"]],
+  ["Dairy & eggs",["egg","cheese","milk","butter","yogurt","sour cream","cream"]],
+  ["Frozen",["frozen"]],
+  ["Bakery",["bread","bun","tortilla","roll"]],
+  ["Produce",["onion","carrot","potato","cabbage","salad","celery","garlic","apple","lettuce","spinach","broccoli"]],
+  ["Pantry",["canned","sauce","oil","powder","seasoning","salsa","mayo","rice","beans","tuna","vinegar","spice"]]
+];
+function guessCategory(name){
+  const lower=name.toLowerCase();
+  for(let i=0;i<CATEGORY_HINTS.length;i++)
+    if(CATEGORY_HINTS[i][1].some(function(h){return lower.indexOf(h)>-1;}))return CATEGORY_HINTS[i][0];
+  return "Other";
+}
+function parseQtyToken(token){
+  let total=0;const parts=token.trim().split(/\s+/);
+  for(let i=0;i<parts.length;i++){
+    if(parts[i].indexOf("/")>-1){const f=parts[i].split("/").map(Number);
+      if(!f[0]||!f[1])return null;total+=f[0]/f[1];}
+    else{const v=Number(parts[i]);if(isNaN(v))return null;total+=v;}
+  }
+  return total>0?total:null;
+}
+const UNITS=["lb","oz","cup","cups","tbsp","tsp","can","cans","each","slice","slices","clove","cloves","link","links","stalk","stalks","serving","servings","bag","bags","pack","packs"];
+function singularUnit(u){const m={cups:"cup",cans:"can",slices:"slice",cloves:"clove",links:"link",stalks:"stalk",servings:"serving",bags:"bag",packs:"pack"};return m[u]||u;}
+function parseIngredientLines(text){
+  const lines=text.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  if(!lines.length)return{ingredients:[],error:"Add at least one ingredient, one per line."};
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const match=line.match(/^([\d][\d\s./]*)?\s*(.*)$/);
+    const qtyToken=match&&match[1]?match[1].trim():"";
+    let rest=((match&&match[2])||line).trim();
+    let qty=1;
+    if(qtyToken){const parsed=parseQtyToken(qtyToken);
+      if(parsed==null)return{ingredients:[],error:'Couldn\'t read the quantity in "'+line+'".'};
+      qty=parsed;}
+    let unit="each";
+    const first=(rest.split(/\s+/)[0]||"").toLowerCase();
+    if(UNITS.indexOf(first)>-1){unit=singularUnit(first);rest=rest.slice(first.length).trim();}
+    if(!rest)return{ingredients:[],error:'"'+line+'" is missing an ingredient name.'};
+    out.push({name:rest,qty:qty,unit:unit,category:guessCategory(rest),shop:true});
+  }
+  return{ingredients:out,error:null};
+}
+
+const RULE_CHECKS=[
+  {rule:"No mushrooms",message:"Mushrooms are a hard no for Joe, in anything.",
+   test:function(n){return n.indexOf("mushroom")>-1;},
+   swap:function(){return{name:"carrots",label:"Swap in carrots instead"};}},
+  {rule:"No peppers",message:"Peppers are a hard no for Joe, especially raw.",
+   test:function(n){return /bell pepper|peppers|jalape|poblano|habanero|chili pepper|pepper strips|pepper flakes/.test(n);},
+   swap:function(){return{name:"yellow onion",label:"Swap in extra onion instead"};}},
+  {rule:"No raw tomatoes",message:"Whole or raw tomatoes are out; diced tomatoes in sauces are fine.",
+   test:function(n){return n.indexOf("tomato")>-1&&!/diced|canned|sauce|marinara|salsa|paste|ketchup/.test(n);},
+   swap:function(){return{name:"canned diced tomatoes",label:"Use canned diced tomatoes instead"};}},
+  {rule:"No squash or zucchini",message:"Squash and zucchini are both on Joe's never list.",
+   test:function(n){return /zucchini|squash/.test(n);},
+   swap:function(){return{name:"frozen green beans",label:"Swap in green beans instead"};}},
+  {rule:"No fish except tuna",message:"Tuna is the only fish that works for Joe.",
+   test:function(n){return /salmon|cod|tilapia|halibut|trout|catfish|mahi|sea bass|shrimp|crab|lobster|scallop/.test(n);},
+   swap:function(){return{name:"boneless skinless chicken thighs",label:"Swap in boneless chicken thighs instead"};}},
+  {rule:"No bone-in chicken",message:"Bone-in chicken is out — rotisserie chicken is the one exception.",
+   test:function(n){return /bone-in|bone in|drumstick|leg quarter|chicken wings|chicken legs|whole chicken/.test(n)&&n.indexOf("rotisserie")<0;},
+   swap:function(){return{name:"boneless skinless chicken thighs",label:"Use boneless skinless chicken thighs instead"};}},
+  {rule:"Watch the sugar",message:"Added sugar works against blood-sugar control; sugar-free versions keep the flavor.",
+   test:function(n){return ((/bbq sauce|barbecue sauce/.test(n)&&n.indexOf("sugar-free")<0&&n.indexOf("sugar free")<0)
+     ||/brown sugar|white sugar|granulated sugar|honey|maple syrup|sweet chili|teriyaki sauce/.test(n)
+     ||n.trim()==="sugar");},
+   swap:function(name){const l=name.toLowerCase();
+     if(/bbq|barbecue/.test(l))return{name:"sugar-free BBQ sauce",label:"Use sugar-free BBQ sauce"};
+     if(l.indexOf("teriyaki")>-1)return{name:"sugar-free teriyaki sauce",label:"Use sugar-free teriyaki sauce"};
+     if(l.indexOf("sweet chili")>-1)return{name:"sugar-free sweet chili sauce",label:"Use sugar-free sweet chili sauce"};
+     return{name:"sugar-free sweetener",label:"Use a sugar-free sweetener instead"};}},
+  {rule:"Watch fried food",message:"Fried and heavily breaded food is rough on Mounjaro and blood sugar; baked gets you most of the way there.",
+   test:function(n){return /fried|breaded/.test(n);},
+   swap:function(name){return{name:name.replace(/deep-?fried|fried|breaded/gi,"baked"),label:"Bake it instead of frying"};}},
+  {rule:"Watch heavy carbs",message:"Big starch portions spike glucose. A lighter swap, or a small portion eaten last, keeps the meal.",
+   test:function(n){return /white rice|jasmine rice|instant rice/.test(n)||n.trim()==="rice"
+     ||/spaghetti|pasta|noodles|macaroni/.test(n)||/mashed potatoes|french fries/.test(n)
+     ||(n.indexOf("tortilla")>-1&&n.indexOf("low-carb")<0&&n.indexOf("low carb")<0)
+     ||/hamburger bun|hot dog bun|white bread/.test(n);},
+   swap:function(name){const l=name.toLowerCase();
+     if(l.indexOf("tortilla")>-1)return{name:"low-carb tortillas",label:"Use low-carb tortillas"};
+     if(/bun|white bread/.test(l))return{name:"whole wheat bread",label:"Use whole wheat bread, open-face"};
+     if(/mashed potatoes|fries/.test(l))return{name:"frozen cauliflower",label:"Use cauliflower mash instead"};
+     return{name:"frozen cauliflower rice",label:"Use cauliflower rice instead"};}}
+];
+function checkAgainstRules(ingredients){
+  const out=[];
+  ingredients.forEach(function(item,index){
+    const lower=item.name.toLowerCase();
+    for(let i=0;i<RULE_CHECKS.length;i++){
+      const r=RULE_CHECKS[i];
+      if(r.test(lower)){
+        const s=r.swap(item.name);
+        out.push({key:index+"-"+r.rule,index:index,ingredientName:item.name,
+          rule:r.rule,message:r.message,swapName:s.name,swapLabel:s.label});
+        break;
+      }
+    }
+  });
+  return out;
+}
+
+/* ---------- state & storage ---------- */
+const LS_STATE="mealPickerWeb.v1", LS_ID="mealPickerWeb.identity", LS_CFG="mealPickerWeb.config";
+let me="Joe";
+let currentTab="week";
+let currentWeek=defaultWeekStart();
+let state={proposals:{},daySettings:{},jackWeekends:{},customMeals:[],checks:{}};
+let syncState="local"; /* local | syncing | synced | error */
+
+function lsGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function loadLocal(){
+  const saved=lsGet(LS_STATE);
+  if(saved&&typeof saved==="object"){
+    state.proposals=saved.proposals||{};
+    state.daySettings=saved.daySettings||{};
+    state.jackWeekends=saved.jackWeekends||{};
+    state.customMeals=saved.customMeals||[];
+    state.checks=saved.checks||{};
+  }
+  const id=lsGet(LS_ID);
+  if(id==="Joe"||id==="Jamie")me=id;
+}
+function saveLocal(){lsSet(LS_STATE,state);}
+function allMeals(){return SEED_MEALS.concat(state.customMeals);}
+function mealById(id){return allMeals().filter(function(m){return m.id===id;})[0]||null;}
+function jackWeekendFor(ws){
+  const v=state.jackWeekends[ws];
+  return v===true||v===false?v:null;
+}
+function headcountFor(date){
+  const ws=mondayKey(parseKey(date));
+  const override=state.daySettings[date];
+  if(override>=2&&override<=5)return override;
+  return defaultHeadcount(date,jackWeekendFor(ws));
+}
+function otherPerson(){return me==="Joe"?"Jamie":"Joe";}
+
+/* ---------- Supabase sync (REST, no SDK needed) ---------- */
+function syncConfig(){
+  const override=lsGet(LS_CFG)||{};
+  return{
+    url:(override.url||SUPABASE_URL||"").replace(/\/+$/,""),
+    key:override.key||SUPABASE_ANON_KEY||""
+  };
+}
+function syncConfigured(){
+  const c=syncConfig();
+  return /^https:\/\//.test(c.url)&&c.url.indexOf("PASTE")<0
+    &&c.key.length>20&&c.key.indexOf("PASTE")<0;
+}
+function sbFetch(path,options){
+  const c=syncConfig();
+  const opts=options||{};
+  opts.headers=Object.assign({
+    "apikey":c.key,
+    "Authorization":"Bearer "+c.key,
+    "Content-Type":"application/json"
+  },opts.headers||{});
+  return fetch(c.url+"/rest/v1/"+path,opts).then(function(res){
+    if(!res.ok)return res.text().then(function(t){
+      throw new Error("Supabase "+res.status+": "+t.slice(0,160));});
+    return res.status===204?null:res.json().catch(function(){return null;});
+  });
+}
+function sbUpsert(table,row,onConflict){
+  if(!syncConfigured())return Promise.resolve();
+  return sbFetch(table+"?on_conflict="+onConflict,{
+    method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify(row)
+  }).then(function(){setSync("synced");}).catch(function(err){
+    setSync("error");toast("Sync hiccup — saved on this phone. "+err.message);
+  });
+}
+function sbDelete(table,query){
+  if(!syncConfigured())return Promise.resolve();
+  return sbFetch(table+"?"+query,{method:"DELETE",headers:{"Prefer":"return=minimal"}})
+    .then(function(){setSync("synced");})
+    .catch(function(err){setSync("error");toast("Sync hiccup — saved on this phone. "+err.message);});
+}
+function pushProposal(date){
+  const p=state.proposals[date];
+  if(!p)return;
+  sbUpsert("proposals",{
+    week_start:mondayKey(parseKey(date)),day_date:date,meal_id:p.mealId||null,
+    meal_name:p.mealName,note:p.note||"",ingredients:p.ingredients||[],
+    proposer:p.proposer,status:p.status,decided_by:p.decidedBy||null,
+    updated_at:new Date().toISOString()
+  },"week_start,day_date");
+}
+function pullFromSupabase(){
+  if(!syncConfigured()){setSync("local");return Promise.resolve();}
+  setSync("syncing");
+  const ws=encodeURIComponent(currentWeek);
+  return Promise.all([
+    sbFetch("proposals?week_start=eq."+ws+"&select=*"),
+    sbFetch("day_settings?week_start=eq."+ws+"&select=*"),
+    sbFetch("shopping_checks?week_start=eq."+ws+"&select=*"),
+    sbFetch("meals?select=*")
+  ]).then(function(results){
+    const props=results[0]||[],days=results[1]||[],checks=results[2]||[],meals=results[3]||[];
+    for(let i=0;i<7;i++)delete state.proposals[addDaysKey(currentWeek,i)];
+    props.forEach(function(r){
+      state.proposals[r.day_date]={mealId:r.meal_id,mealName:r.meal_name,note:r.note||"",
+        ingredients:r.ingredients||[],proposer:r.proposer,status:r.status,
+        decidedBy:r.decided_by||null};
+    });
+    for(let i=0;i<7;i++)delete state.daySettings[addDaysKey(currentWeek,i)];
+    let jack=null;
+    days.forEach(function(r){
+      if(r.headcount>=2&&r.headcount<=5)state.daySettings[r.day_date]=r.headcount;
+      if(r.day_date===currentWeek&&(r.jack_weekend===true||r.jack_weekend===false))
+        jack=r.jack_weekend;
+    });
+    if(jack!==null)state.jackWeekends[currentWeek]=jack;
+    else delete state.jackWeekends[currentWeek];
+    state.checks[currentWeek]={};
+    checks.forEach(function(r){state.checks[currentWeek][r.item_key]=!!r.checked;});
+    const seedIds={};SEED_MEALS.forEach(function(m){seedIds[m.id]=true;});
+    state.customMeals=meals.filter(function(r){return !seedIds[r.id];}).map(function(r){
+      return{id:r.id,name:r.name,note:r.note||"",ingredients:r.ingredients||[],
+        createdBy:r.created_by||null,custom:true};
+    });
+    saveLocal();setSync("synced");render();
+  }).catch(function(err){
+    setSync("error");
+    toast("Couldn't reach Supabase — showing this phone's copy.");
+  });
+}
+function setSync(s){
+  syncState=s;
+  const dot=document.getElementById("syncDot"),txt=document.getElementById("syncText");
+  if(!dot||!txt)return;
+  dot.className="dot"+(s==="synced"?" ok":"");
+  txt.textContent=
+    s==="synced"?"Synced — Joe and Jamie see the same plan.":
+    s==="syncing"?"Syncing…":
+    s==="error"?"Sync problem — changes are saved on this phone for now. See Setup.":
+    "Not synced yet — saving on this phone only. Setup tab turns on sharing.";
+}
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},3400);
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+}
+function copyText(text,doneMsg){
+  function fallback(){
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast(doneMsg||"Copied.");}
+    catch(e){toast("Copy didn't work — long-press to copy instead.");}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(doneMsg||"Copied.");},fallback);
+  }else fallback();
+}
+
+/* ---------- actions ---------- */
+function propose(date,meal){
+  state.proposals[date]={mealId:meal.id||null,mealName:meal.name,note:meal.note||"",
+    ingredients:meal.ingredients||[],proposer:me,status:"pending",decidedBy:null};
+  saveLocal();pushProposal(date);render();
+}
+function decide(date,status){
+  const p=state.proposals[date];if(!p)return;
+  p.status=status;p.decidedBy=me;
+  saveLocal();pushProposal(date);render();
+  toast(status==="approved"?"Approved — it's on the shopping list.":"Vetoed. "+p.proposer+" can pick something else.");
+}
+function removeProposal(date){
+  delete state.proposals[date];saveLocal();
+  sbDelete("proposals","week_start=eq."+encodeURIComponent(mondayKey(parseKey(date)))
+    +"&day_date=eq."+encodeURIComponent(date));
+  render();
+}
+function fillTemplate(weekNum){
+  let filled=0;
+  SEED_MEALS.filter(function(m){return m.week===weekNum;}).forEach(function(meal){
+    const date=addDaysKey(currentWeek,meal.day);
+    const existing=state.proposals[date];
+    if(existing&&existing.status!=="vetoed")return;
+    state.proposals[date]={mealId:meal.id,mealName:meal.name,note:meal.note||"",
+      ingredients:meal.ingredients,proposer:me,status:"pending",decidedBy:null};
+    pushProposal(date);filled++;
+  });
+  saveLocal();render();
+  toast(filled?("Week "+weekNum+" dropped in — "+filled+" day"+(filled===1?"":"s")
+    +" for "+otherPerson()+" to approve or veto.")
+    :"Every day already has a meal — nothing filled.");
+}
+function setJackWeekend(val){
+  state.jackWeekends[currentWeek]=val;saveLocal();
+  sbUpsert("day_settings",{week_start:currentWeek,day_date:currentWeek,
+    headcount:state.daySettings[currentWeek]||null,jack_weekend:val,
+    updated_at:new Date().toISOString()},"week_start,day_date");
+  render();
+}
+function setHeadcount(date,n){
+  const ws=mondayKey(parseKey(date));
+  const isDefault=n===defaultHeadcount(date,jackWeekendFor(ws));
+  if(isDefault&&state.daySettings[date]===n)delete state.daySettings[date];
+  else state.daySettings[date]=n;
+  saveLocal();
+  sbUpsert("day_settings",{week_start:ws,day_date:date,
+    headcount:state.daySettings[date]||null,
+    jack_weekend:date===ws?jackWeekendFor(ws):null,
+    updated_at:new Date().toISOString()},"week_start,day_date");
+  render();
+}
+function swapSoupy(date){
+  const ws=mondayKey(parseKey(date));
+  const targets=[addDaysKey(ws,2),addDaysKey(ws,3)]; /* Wed, Thu */
+  let target=null;
+  for(let i=0;i<targets.length;i++)
+    if(!state.proposals[targets[i]]){target=targets[i];break;}
+  if(!target)target=targets[0];
+  const a=state.proposals[date],b=state.proposals[target];
+  if(b)state.proposals[date]=b;else delete state.proposals[date];
+  state.proposals[target]=a;
+  saveLocal();pushProposal(target);
+  if(b)pushProposal(date);
+  else sbDelete("proposals","week_start=eq."+encodeURIComponent(ws)
+    +"&day_date=eq."+encodeURIComponent(date));
+  render();
+  toast("Moved to "+DAY_FULL[(parseKey(target).getDay()+6)%7]+" — Jack's at his dad's.");
+}
+function setCheck(itemKey,checked){
+  if(!state.checks[currentWeek])state.checks[currentWeek]={};
+  state.checks[currentWeek][itemKey]=checked;saveLocal();
+  sbUpsert("shopping_checks",{week_start:currentWeek,item_key:itemKey,checked:checked,
+    updated_at:new Date().toISOString()},"week_start,item_key");
+}
+
+/* ---------- week view ---------- */
+function custodySummary(ws){
+  const mon=ws,sun=addDaysKey(ws,6);
+  const jnMon=jayNoahPresent(mon),jnSun=jayNoahPresent(sun);
+  let jn;
+  if(jnMon&&jnSun)jn="Jay & Noah with us all week";
+  else if(!jnMon&&jnSun)jn="Jay & Noah arrive Sunday";
+  else if(jnMon&&!jnSun)jn="Jay & Noah head to their mom's Sunday";
+  else jn="Jay & Noah at their mom's this week";
+  const jack=jackWeekendFor(ws);
+  const jackTxt=jack===true?"Jack Mon/Tue and Fri–Sun with us"
+    :jack===false?"Jack Mon/Tue, dad's Fri–Sun"
+    :"Jack Mon/Tue, weekend not set yet";
+  return jn+" · "+jackTxt;
+}
+function ingredientsHtml(ingredients,people){
+  if(!ingredients||!ingredients.length)return"";
+  const items=ingredients.map(function(i){
+    return "<li>"+esc(formatAmount(i.qty*people,i.unit))+" "+esc(i.name)
+      +(i.shop===false?' <span class="hint">(already have it)</span>':"")+"</li>";
+  }).join("");
+  return '<details class="ings"><summary>Ingredients for '+people+'</summary><ul>'+items+"</ul></details>";
+}
+function dayCard(date,index){
+  const jackW=jackWeekendFor(currentWeek);
+  const people=headcountFor(date);
+  const isDefault=!(state.daySettings[date]>=2&&state.daySettings[date]<=5);
+  const p=state.proposals[date];
+  const today=dateKey(new Date())===date;
+  let h='<section class="day'+(index===6?" sun":"")+(today?" today":"")+'">';
+  h+='<div class="daytop"><h3>'+DAY_FULL[index]+'</h3><span class="date">'+dayLabel(date)+"</span>";
+  if(today)h+='<span class="badge">Today</span>';
+  if(isPrepDay(date))h+='<span class="badge prep">Prep day</span>';
+  if(p)h+='<span class="badge '+p.status+'">'
+    +(p.status==="approved"?"Approved":p.status==="vetoed"?"Vetoed":"Waiting on "
+      +(p.proposer===me?otherPerson():me))+"</span>";
+  h+="</div>";
+  h+='<div class="who">'+esc(whoEating(date,jackW).join(", "))+" eating</div>";
+  h+='<div class="headcount"><span class="lbl">How many?</span><div class="hc" role="group" aria-label="Headcount for '+DAY_FULL[index]+'">';
+  [2,3,4,5].forEach(function(n){
+    h+='<button type="button" data-action="hc" data-date="'+date+'" data-n="'+n+'"'
+      +(n===people?' class="on" aria-pressed="true"':' aria-pressed="false"')+">"+n+"</button>";
+  });
+  h+="</div>"+(isDefault?'<span class="hint">custody default</span>'
+    :'<span class="hint">set by hand</span>')+"</div>";
+
+  if(!p){
+    h+='<div class="empty">No dinner yet.<br><button type="button" class="primary" '
+      +'style="margin-top:10px" data-action="propose" data-date="'+date+'">Propose a meal</button></div>';
+  }else{
+    h+='<div class="mealname">'+esc(p.mealName)+"</div>";
+    if(p.note)h+='<div class="mealnote">'+esc(p.note)+"</div>";
+    h+='<div class="byline">Proposed by '+esc(p.proposer)
+      +(p.decidedBy?" · "+(p.status==="approved"?"approved":"vetoed")+" by "+esc(p.decidedBy):"")
+      +"</div>";
+    h+=ingredientsHtml(p.ingredients,people);
+    if(p.status!=="vetoed"&&jackPresent(date,jackW)&&isSoupyMushy(p.mealName,p.ingredients)){
+      h+='<div class="warnbox"><strong>Soupy/mushy on a Jack night.</strong> '
+        +"Jack doesn't like this texture — Wednesday or Thursday (dad's nights) fit better. "
+        +'Keeping it here is fine too.<br><button type="button" class="small" '
+        +'data-action="swap-soupy" data-date="'+date+'">Move it to Wed/Thu</button></div>';
+    }
+    h+='<div class="actions">';
+    if(p.status==="pending"&&p.proposer!==me){
+      h+='<button type="button" class="primary" data-action="approve" data-date="'+date+'">Approve</button>'
+        +'<button type="button" class="danger" data-action="veto" data-date="'+date+'">Veto</button>';
+    }
+    if(p.status==="vetoed"){
+      h+='<button type="button" class="primary" data-action="propose" data-date="'+date+'">Propose something else</button>';
+    }else{
+      h+='<button type="button" data-action="propose" data-date="'+date+'">Change meal</button>';
+    }
+    h+='<button type="button" data-action="remove" data-date="'+date+'">Clear</button>';
+    h+="</div>";
+    if(p.status==="pending"&&p.proposer===me)
+      h+='<div class="hint" style="margin-top:8px">Waiting on '+otherPerson()
+        +" to approve or veto.</div>";
+  }
+  return h+"</section>";
+}
+function renderWeek(){
+  const jackW=jackWeekendFor(currentWeek);
+  let h='<div class="weekhead">'
+    +'<button type="button" class="nav" data-action="week-prev" aria-label="Previous week">‹</button>'
+    +'<div class="titles"><h1>Week of '+weekLabel(currentWeek)+"</h1></div>"
+    +'<button type="button" class="nav" data-action="week-next" aria-label="Next week">›</button></div>'
+    +'<p class="custody">'+esc(custodySummary(currentWeek))+"</p>";
+  if(currentWeek!==defaultWeekStart())
+    h+='<button type="button" class="small thisweek" data-action="week-this">Back to this week</button>';
+
+  h+='<div class="card"><h2>Fill open days from a template week</h2>'
+    +'<p class="hint" style="margin:0">Four weeks to rotate. Filled days become your proposals for '
+    +otherPerson()+' to approve or veto; days already planned are left alone.</p>'
+    +'<div class="templaterow">'
+    +[1,2,3,4].map(function(n){
+        return '<button type="button" class="primary" data-action="template" data-week="'+n+'">Week '+n+"</button>";
+      }).join("")
+    +"</div></div>";
+
+  h+='<div class="card"><div class="jackrow"><div class="grow">'
+    +"<h2>Jack this Fri–Sun?</h2>"
+    +'<p class="hint" style="margin:0">'
+    +(jackW===true?"With us this weekend — headcounts and soupy warnings include him."
+      :jackW===false?"At his dad's this weekend."
+      :"Not set yet — headcounts assume dad's until you pick.")
+    +'</p></div><div class="seg" role="group" aria-label="Jack this weekend">'
+    +'<button type="button" data-action="jack" data-val="us"'+(jackW===true?' class="on"':"")+">With us</button>"
+    +'<button type="button" data-action="jack" data-val="dad"'+(jackW===false?' class="on"':"")+">Dad's</button>"
+    +"</div></div></div>";
+
+  h+='<div class="days">';
+  for(let i=0;i<7;i++)h+=dayCard(addDaysKey(currentWeek,i),i);
+  h+="</div>";
+  return h;
+}
+
+/* ---------- meal picker sheet ---------- */
+let sheetDate=null;
+function openSheet(html){
+  document.getElementById("sheet").innerHTML=html;
+  document.getElementById("overlay").classList.add("open");
+}
+function closeSheet(){document.getElementById("overlay").classList.remove("open");sheetDate=null;}
+function pickerListHtml(filter){
+  const q=(filter||"").trim().toLowerCase();
+  let h="";
+  [1,2,3,4].forEach(function(w){
+    const meals=SEED_MEALS.filter(function(m){
+      return m.week===w&&(!q||m.name.toLowerCase().indexOf(q)>-1);});
+    if(!meals.length)return;
+    h+='<div class="grouphead">Template week '+w+"</div>";
+    meals.forEach(function(m){
+      h+='<button type="button" class="pickmeal" data-pick="'+m.id+'">'+esc(m.name)
+        +'<span class="sub">Usually '+DAY_NAMES[m.day]
+        +(isSoupyMushy(m.name,m.ingredients)?" · soupy/mushy":"")+"</span></button>";
+    });
+  });
+  const custom=state.customMeals.filter(function(m){
+    return !q||m.name.toLowerCase().indexOf(q)>-1;});
+  if(custom.length){
+    h+='<div class="grouphead">Your recipes</div>';
+    custom.forEach(function(m){
+      h+='<button type="button" class="pickmeal" data-pick="'+m.id+'">'+esc(m.name)
+        +'<span class="sub">Added by '+esc(m.createdBy||"one of you")
+        +(isSoupyMushy(m.name,m.ingredients)?" · soupy/mushy":"")+"</span></button>";
+    });
+  }
+  return h||'<p class="hint">No meals match that search.</p>';
+}
+function openPicker(date){
+  sheetDate=date;
+  const idx=(parseKey(date).getDay()+6)%7;
+  openSheet("<h2>"+DAY_FULL[idx]+" "+dayLabel(date)+"</h2>"
+    +'<p class="hint">Pick a dinner to propose. '+otherPerson()+" approves or vetoes it.</p>"
+    +'<input id="pickSearch" type="search" placeholder="Search meals…" aria-label="Search meals">'
+    +'<div id="pickList">'+pickerListHtml("")+"</div>"
+    +'<div class="actions"><button type="button" data-action="custom-open">Add your own recipe</button>'
+    +'<button type="button" data-action="sheet-close">Cancel</button></div>');
+  const search=document.getElementById("pickSearch");
+  search.addEventListener("input",function(){
+    document.getElementById("pickList").innerHTML=pickerListHtml(search.value);
+  });
+}
+
+/* ---------- shopping view ---------- */
+function shoppingText(){
+  const items=buildShoppingList(currentWeek);
+  const lines=["Shopping list — week of "+weekLabel(currentWeek),""];
+  let cat=null;
+  items.forEach(function(item){
+    if(item.category!==cat){cat=item.category;lines.push(cat);}
+    lines.push("- "+formatAmount(item.qty,item.unit)+" "+item.name
+      +" ("+item.days.join(", ")+")");
+  });
+  return lines.join("\n");
+}
+function renderShopping(){
+  const items=buildShoppingList(currentWeek);
+  let approved=0,pending=0;
+  for(let i=0;i<7;i++){
+    const p=state.proposals[addDaysKey(currentWeek,i)];
+    if(p&&p.status==="approved")approved++;
+    if(p&&p.status==="pending")pending++;
+  }
+  let h='<div class="weekhead"><div class="titles"><h1>Shopping list</h1></div></div>'
+    +'<p class="custody">Week of '+weekLabel(currentWeek)+" · "+approved
+    +" approved dinner"+(approved===1?"":"s")
+    +(pending?" · "+pending+" still waiting on approval":"")+"</p>";
+  if(!items.length){
+    h+='<div class="card"><h2>Nothing to buy yet</h2><p class="hint">Approve some dinners on the '
+      +"Week tab and their ingredients land here, scaled by each night's headcount.</p></div>";
+    return h;
+  }
+  const checks=state.checks[currentWeek]||{};
+  const doneCount=items.filter(function(i){return checks[i.key];}).length;
+  h+='<div class="card"><div class="jackrow"><div class="grow"><h2>'
+    +doneCount+" of "+items.length+' in the cart</h2>'
+    +'<p class="hint" style="margin:0">Quantities already include how many people eat each night. '
+    +'Rotisserie chicken and bagged salad: buy the day you eat them.</p></div>'
+    +'<button type="button" class="primary" data-action="copy-shopping">Copy list</button></div>';
+  let cat=null;
+  items.forEach(function(item){
+    if(item.category!==cat){cat=item.category;
+      h+='<div class="shopcat"><h3>'+esc(cat)+"</h3></div>";}
+    const done=!!checks[item.key];
+    h+='<div class="shopitem'+(done?" done":"")+'"><label>'
+      +'<input type="checkbox" data-check="'+esc(item.key)+'"'+(done?" checked":"")+">"
+      +"<span>"+esc(item.name)+"</span></label>"
+      +'<span class="days-tag">'+item.days.join(" · ")+"</span>"
+      +'<span class="amt">'+esc(formatAmount(item.qty,item.unit))+"</span></div>";
+  });
+  h+="</div>";
+  return h;
+}
+
+/* ---------- library + custom recipes ---------- */
+function renderLibrary(){
+  let h='<div class="weekhead"><div class="titles"><h1>Meals</h1></div></div>'
+    +'<p class="custody">Four rotating weeks, plus your own recipes. Tap “Propose” and pick a day.</p>';
+  h+='<div class="card"><h2>Your recipes</h2>';
+  if(!state.customMeals.length)
+    h+='<p class="hint">None yet. Add a family recipe and the app checks it against Joe\'s rules, '
+      +"suggesting swaps you can accept or keep as-is.</p>";
+  state.customMeals.forEach(function(m){h+=libMealHtml(m,"Added by "+(m.createdBy||"one of you"));});
+  h+='<div class="actions"><button type="button" class="primary" data-action="custom-open">Add your own recipe</button></div></div>';
+  [1,2,3,4].forEach(function(w){
+    h+='<div class="card"><h2>Template week '+w+"</h2>";
+    SEED_MEALS.filter(function(m){return m.week===w;}).forEach(function(m){
+      h+=libMealHtml(m,"Usually "+DAY_NAMES[m.day]
+        +(isSoupyMushy(m.name,m.ingredients)?" · soupy/mushy — keep off Jack nights":""));
+    });
+    h+="</div>";
+  });
+  return h;
+}
+function libMealHtml(m,sub){
+  return '<div class="libmeal"><div class="row"><div class="grow">'
+    +'<div class="mealname">'+esc(m.name)+"</div>"
+    +(m.note?'<div class="mealnote">'+esc(m.note)+"</div>":"")
+    +'<div class="byline">'+esc(sub)+"</div>"
+    +ingredientsHtml(m.ingredients,2).replace("Ingredients for 2","Ingredients (per 2 people)")
+    +'</div><button type="button" class="small primary" data-action="lib-propose" data-id="'
+    +esc(m.id)+'">Propose</button></div></div>';
+}
+function openDayPick(mealId){
+  const meal=mealById(mealId);if(!meal)return;
+  let h="<h2>Propose for which day?</h2>"
+    +'<p class="hint">'+esc(meal.name)+"<br>Week of "+weekLabel(currentWeek)
+    +" — "+otherPerson()+" approves or vetoes.</p>"
+    +'<div class="daypick">';
+  for(let i=0;i<7;i++){
+    const date=addDaysKey(currentWeek,i);
+    const p=state.proposals[date];
+    h+='<button type="button" data-pickday="'+date+'" data-meal="'+esc(mealId)+'">'
+      +DAY_NAMES[i]+'<br><span class="hint">'+dayLabel(date)
+      +(p?" · "+p.status:"")+"</span></button>";
+  }
+  h+='</div><div class="actions"><button type="button" data-action="sheet-close">Cancel</button></div>';
+  openSheet(h);
+}
+
+let customDraft=null; /* {name,note,ingredients,suggestions,accepted:{},targetDate,saveToLibrary} */
+function openCustomForm(targetDate){
+  customDraft=null;
+  openSheet("<h2>Add your own recipe</h2>"
+    +'<p class="hint">Quantities are <strong>per person</strong> — the shopping list scales them by headcount. '
+    +"After you enter it, the app checks the ingredients against Joe's rules and suggests swaps; "
+    +"nothing changes unless you accept it.</p>"
+    +'<label for="cfName">Meal name</label><input id="cfName" placeholder="e.g. Grandma\'s chicken casserole">'
+    +'<label for="cfNote">Note (optional)</label><input id="cfNote" placeholder="Anything worth remembering">'
+    +'<label for="cfIngs">Ingredients, one per line</label>'
+    +'<textarea id="cfIngs" placeholder="0.5 lb boneless skinless chicken thighs&#10;1 cup frozen broccoli&#10;0.5 can canned black beans&#10;2 eggs"></textarea>'
+    +'<p class="hint">Format: quantity, unit, name. Units: lb, oz, cup, tbsp, tsp, can, slice, clove, each. '
+    +"No quantity means 1 each.</p>"
+    +'<label style="display:flex;gap:10px;align-items:center;font-weight:500">'
+    +'<input type="checkbox" id="cfSave" checked style="width:24px;height:24px;flex:none;accent-color:var(--sage)">'
+    +"Save to Your recipes for next time</label>"
+    +'<p class="hint" id="cfError" style="color:var(--bad)"></p>'
+    +'<div class="actions"><button type="button" class="primary" data-action="custom-check" data-date="'
+    +(targetDate||"")+'">Check against Joe\'s rules</button>'
+    +'<button type="button" data-action="sheet-close">Cancel</button></div>');
+}
+function customCheck(targetDate){
+  const name=document.getElementById("cfName").value.trim();
+  const note=document.getElementById("cfNote").value.trim();
+  const parsed=parseIngredientLines(document.getElementById("cfIngs").value);
+  const err=document.getElementById("cfError");
+  if(!name){err.textContent="Give the meal a name.";return;}
+  if(parsed.error){err.textContent=parsed.error;return;}
+  customDraft={name:name,note:note,ingredients:parsed.ingredients,
+    suggestions:checkAgainstRules(parsed.ingredients),accepted:{},
+    targetDate:targetDate||null,
+    saveToLibrary:document.getElementById("cfSave").checked};
+  renderCustomReview();
+}
+function renderCustomReview(){
+  const d=customDraft;
+  let h="<h2>"+esc(d.name)+"</h2>";
+  if(!d.suggestions.length){
+    h+='<p class="hint">Clean against Joe\'s rules — no swaps to suggest. '
+      +(isSoupyMushy(d.name,d.ingredients)
+        ?"Heads-up: this reads soupy/mushy, so it'll warn on Jack nights.":"")+"</p>";
+  }else{
+    h+='<p class="hint">A few ingredients bump into Joe\'s rules. For each one, take the swap or keep the recipe as-is — your call.</p>';
+    d.suggestions.forEach(function(s){
+      const accepted=d.accepted[s.key]===true;
+      h+='<div class="sugg"><strong>'+esc(s.ingredientName)+"</strong> — "+esc(s.rule)
+        +"<br>"+esc(s.message)
+        +'<div class="seg" role="group" aria-label="Decision for '+esc(s.ingredientName)+'">'
+        +'<button type="button" data-sugg="'+esc(s.key)+'" data-val="swap"'
+        +(accepted?' class="on"':"")+">"+esc(s.swapLabel)+"</button>"
+        +'<button type="button" data-sugg="'+esc(s.key)+'" data-val="keep"'
+        +(!accepted?' class="on"':"")+">Keep as-is</button></div></div>";
+    });
+  }
+  h+='<div class="grouphead">Final ingredients (per person)</div><ul style="margin:4px 0;padding-left:20px">'
+    +finalCustomIngredients().map(function(i){
+        return "<li>"+esc(formatAmount(i.qty,i.unit))+" "+esc(i.name)+"</li>";}).join("")
+    +"</ul>";
+  if(!d.targetDate){
+    h+='<label for="cfDay">Propose it for</label><select id="cfDay">'
+      +'<option value="">Just save it — don\'t propose yet</option>';
+    for(let i=0;i<7;i++){
+      const date=addDaysKey(currentWeek,i);
+      h+='<option value="'+date+'">'+DAY_FULL[i]+" "+dayLabel(date)+"</option>";
+    }
+    h+="</select>";
+  }
+  h+='<div class="actions"><button type="button" class="primary" data-action="custom-save">'
+    +(d.targetDate?"Propose this meal":"Save recipe")+"</button>"
+    +'<button type="button" data-action="custom-back">Back to edit</button></div>';
+  openSheet(h);
+}
+function finalCustomIngredients(){
+  const d=customDraft;
+  const out=[];
+  d.ingredients.forEach(function(item,index){
+    const s=d.suggestions.filter(function(x){return x.index===index;})[0];
+    if(s&&d.accepted[s.key]===true){
+      out.push({name:s.swapName,qty:item.qty,unit:item.unit,
+        category:guessCategory(s.swapName),shop:true});
+    }else out.push(item);
+  });
+  return out;
+}
+function customSave(){
+  const d=customDraft;if(!d)return;
+  const ingredients=finalCustomIngredients();
+  const meal={id:"custom-"+Date.now().toString(36)+Math.floor(Math.random()*999),
+    name:d.name,note:d.note,ingredients:ingredients,createdBy:me,custom:true};
+  if(d.saveToLibrary||!d.targetDate){
+    state.customMeals.push(meal);saveLocal();
+    sbUpsert("meals",{id:meal.id,name:meal.name,note:meal.note,template_week:null,
+      sort_order:0,ingredients:ingredients,created_by:me,
+      updated_at:new Date().toISOString()},"id");
+  }
+  let target=d.targetDate;
+  if(!target){
+    const sel=document.getElementById("cfDay");
+    target=sel&&sel.value?sel.value:null;
+  }
+  closeSheet();customDraft=null;
+  if(target){propose(target,meal);currentTab="week";syncTabs();
+    toast("Proposed for "+DAY_FULL[(parseKey(target).getDay()+6)%7]
+      +" — "+otherPerson()+" approves or vetoes.");}
+  else{render();toast("Saved to Your recipes.");}
+}
+
+/* ---------- rules & setup views ---------- */
+function renderRules(){
+  let h='<div class="weekhead"><div class="titles"><h1>Joe\'s food rules</h1></div></div>'
+    +'<p class="custody">The shared rules behind every meal in this app.</p>'
+    +'<div class="card rules">';
+  let inList=false;
+  RULES_TEXT.split("\n").slice(2).forEach(function(line){
+    if(!line.trim()){if(inList){h+="</ul>";inList=false;}return;}
+    if(line.indexOf("- ")===0){
+      if(!inList){h+="<ul>";inList=true;}
+      h+="<li>"+esc(line.slice(2))+"</li>";
+    }else{
+      if(inList){h+="</ul>";inList=false;}
+      h+="<h3>"+esc(line)+"</h3>";
+    }
+  });
+  if(inList)h+="</ul>";
+  h+='<div class="actions"><button type="button" class="primary" data-action="copy-rules">Copy rules</button>'
+    +'<button type="button" data-action="download-rules">Download .txt</button></div></div>';
+  return h;
+}
+function renderSetup(){
+  const c=syncConfig();
+  const configured=syncConfigured();
+  let h='<div class="weekhead"><div class="titles"><h1>Sharing setup</h1></div></div>'
+    +'<p class="custody">One free Supabase project makes this link live for both phones.</p>';
+  h+='<div class="card"><h2>Status</h2><p class="hint" style="margin:0">'
+    +(configured
+      ?"Sync is configured ("+esc(c.url)+"). Proposals, approvals, headcounts, recipes and shopping checks are shared between phones."
+      :"Not synced yet — everything saves on this phone only. Do the five steps below once and both phones share the same plan.")
+    +'</p><div class="actions"><button type="button" data-action="sync-now">Sync now</button></div></div>';
+
+  h+='<div class="card"><h2>One-time setup (about 5 minutes)</h2><ol class="steps">'
+    +'<li>Go to <strong>supabase.com</strong>, sign up free, and create a new project (any name, e.g. “meal-picker”). Wait for it to finish setting up.</li>'
+    +"<li>In the project, open <strong>SQL Editor</strong> in the left sidebar, paste the SQL below, and press <strong>Run</strong>. That creates the four tables: <code>proposals</code>, <code>day_settings</code>, <code>meals</code>, <code>shopping_checks</code>.</li>"
+    +"<li>Open <strong>Project Settings → API</strong>. Copy the <strong>Project URL</strong> and the <strong>anon public</strong> key.</li>"
+    +"<li>Paste both into the boxes below on <strong>each phone</strong> (Joe's and Jamie's), once. Or send them to Judy and she'll bake them into the page so nobody has to paste anything.</li>"
+    +"<li>Text Jamie this page's link. She taps “I'm Jamie” at the top, and you're planning together — no login, no password.</li>"
+    +"</ol>"
+    +'<p class="hint">The SQL turns on row-level security with permissive policies for the anon key: anyone with this unlisted link and the key inside the page could read or change the meal plan, and nothing else in the project. Fine for a two-person family app — just don\'t post the link publicly.</p></div>';
+
+  h+='<div class="card"><h2>Connect this phone</h2>'
+    +'<label for="cfgUrl">Supabase Project URL</label>'
+    +'<input id="cfgUrl" inputmode="url" placeholder="https://xxxx.supabase.co" value="'
+    +(configured?esc(c.url):"")+'">'
+    +'<label for="cfgKey">Supabase anon public key</label>'
+    +'<input id="cfgKey" placeholder="eyJ…" value="">'
+    +'<p class="hint">'+(configured?"A key is already saved on this phone — paste a new one only to replace it.":"")
+    +' Stored on this phone only.</p>'
+    +'<div class="actions"><button type="button" class="primary" data-action="cfg-save">Save &amp; sync</button>'
+    +(configured?'<button type="button" class="danger" data-action="cfg-clear">Disconnect</button>':"")
+    +"</div></div>";
+
+  h+='<div class="card"><h2>The SQL</h2>'
+    +'<div class="actions" style="margin:0 0 10px"><button type="button" class="primary" data-action="copy-sql">Copy SQL</button></div>'
+    +'<pre class="sql">'+esc(SETUP_SQL)+"</pre></div>";
+  return h;
+}
+
+/* ---------- render & wiring ---------- */
+function render(){
+  const view=document.getElementById("view");
+  view.innerHTML=
+    currentTab==="week"?renderWeek():
+    currentTab==="shopping"?renderShopping():
+    currentTab==="library"?renderLibrary():
+    currentTab==="rules"?renderRules():
+    renderSetup();
+}
+function syncTabs(){
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-tab")===currentTab);
+  });
+  document.getElementById("idJoe").classList.toggle("on",me==="Joe");
+  document.getElementById("idJamie").classList.toggle("on",me==="Jamie");
+}
+function setIdentity(person){
+  me=person;lsSet(LS_ID,me);syncTabs();render();
+  toast("You're "+me+" on this phone.");
+}
+document.getElementById("idJoe").addEventListener("click",function(){setIdentity("Joe");});
+document.getElementById("idJamie").addEventListener("click",function(){setIdentity("Jamie");});
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    currentTab=b.getAttribute("data-tab");syncTabs();render();
+    window.scrollTo(0,0);
+    if(syncConfigured())pullFromSupabase();
+  });
+});
+document.getElementById("overlay").addEventListener("click",function(e){
+  if(e.target===this)closeSheet();
+});
+
+function handleAction(el){
+  const action=el.getAttribute("data-action");
+  const date=el.getAttribute("data-date");
+  switch(action){
+    case "week-prev":currentWeek=addDaysKey(currentWeek,-7);render();pullFromSupabase();break;
+    case "week-next":currentWeek=addDaysKey(currentWeek,7);render();pullFromSupabase();break;
+    case "week-this":currentWeek=defaultWeekStart();render();pullFromSupabase();break;
+    case "template":fillTemplate(Number(el.getAttribute("data-week")));break;
+    case "jack":setJackWeekend(el.getAttribute("data-val")==="us");break;
+    case "hc":setHeadcount(date,Number(el.getAttribute("data-n")));break;
+    case "propose":openPicker(date);break;
+    case "approve":decide(date,"approved");break;
+    case "veto":decide(date,"vetoed");break;
+    case "remove":removeProposal(date);toast("Cleared.");break;
+    case "swap-soupy":swapSoupy(date);break;
+    case "lib-propose":openDayPick(el.getAttribute("data-id"));break;
+    case "custom-open":openCustomForm(sheetDate);break;
+    case "custom-check":customCheck(date||null);break;
+    case "custom-back":openCustomForm(customDraft?customDraft.targetDate:null);break;
+    case "custom-save":customSave();break;
+    case "sheet-close":closeSheet();break;
+    case "copy-shopping":copyText(shoppingText(),"Shopping list copied.");break;
+    case "copy-rules":copyText(RULES_TEXT,"Rules copied — send them anywhere.");break;
+    case "copy-sql":copyText(SETUP_SQL,"SQL copied — paste it into Supabase's SQL Editor.");break;
+    case "download-rules":{
+      const blob=new Blob([RULES_TEXT],{type:"text/plain"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);a.download="meal-rules-for-joe.txt";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      break;}
+    case "sync-now":
+      if(syncConfigured())pullFromSupabase().then(function(){toast("Synced.");});
+      else toast("Add the Supabase URL and key below first.");
+      break;
+    case "cfg-save":{
+      const url=document.getElementById("cfgUrl").value.trim();
+      const key=document.getElementById("cfgKey").value.trim();
+      if(!/^https:\/\//.test(url)||key.length<20){
+        toast("That doesn't look like a Project URL and anon key yet.");break;}
+      lsSet(LS_CFG,{url:url,key:key});
+      pullFromSupabase().then(function(){render();});
+      break;}
+    case "cfg-clear":
+      lsSet(LS_CFG,{});setSync("local");render();
+      toast("Disconnected on this phone. The shared data is untouched.");
+      break;
+  }
+}
+document.addEventListener("click",function(e){
+  const pick=e.target.closest("[data-pick]");
+  if(pick&&sheetDate){
+    const meal=mealById(pick.getAttribute("data-pick"));
+    const date=sheetDate;closeSheet();
+    if(meal){propose(date,meal);
+      toast("Proposed — "+otherPerson()+" approves or vetoes.");}
+    return;
+  }
+  const pickDay=e.target.closest("[data-pickday]");
+  if(pickDay){
+    const meal=mealById(pickDay.getAttribute("data-meal"));
+    const date=pickDay.getAttribute("data-pickday");
+    closeSheet();
+    if(meal){propose(date,meal);currentTab="week";syncTabs();render();
+      toast("Proposed — "+otherPerson()+" approves or vetoes.");}
+    return;
+  }
+  const sugg=e.target.closest("[data-sugg]");
+  if(sugg&&customDraft){
+    customDraft.accepted[sugg.getAttribute("data-sugg")]
+      =sugg.getAttribute("data-val")==="swap";
+    renderCustomReview();
+    return;
+  }
+  const el=e.target.closest("[data-action]");
+  if(el)handleAction(el);
+});
+document.addEventListener("change",function(e){
+  const box=e.target.closest("[data-check]");
+  if(!box)return;
+  setCheck(box.getAttribute("data-check"),box.checked);
+  const row=box.closest(".shopitem");
+  if(row)row.classList.toggle("done",box.checked);
+});
+
+/* ---------- init ---------- */
+loadLocal();
+syncTabs();
+render();
+setSync(syncConfigured()?"syncing":"local");
+pullFromSupabase();
+setInterval(function(){
+  if(syncConfigured()&&!document.hidden
+    &&(currentTab==="week"||currentTab==="shopping"))pullFromSupabase();
+},20000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&syncConfigured())pullFromSupabase();
+});
+</script>
+</body>
+</html>
