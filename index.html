@@ -135,6 +135,14 @@
   .shopitem .amt{font-weight:700;white-space:nowrap}
   .shopitem .days-tag{color:var(--muted);font-size:.82rem;white-space:nowrap}
   .shopitem.done label span{text-decoration:line-through;color:var(--muted)}
+  .shopsection h2{margin:20px 0 2px}
+  .alreadyhave{background:var(--card2)}
+  .alreadyhave .shopitem:last-child{border-bottom:0}
+  .copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .copyrow .hint{flex:1;min-width:180px}
+  textarea.copybox{min-height:0;margin-top:10px;line-height:1.55;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93rem;
+    background:var(--card2);white-space:pre}
   /* library */
   .libmeal{padding:12px 2px;border-bottom:1px solid var(--line)}
   .libmeal:last-child{border-bottom:0}
@@ -943,6 +951,12 @@ function setCheck(itemKey,checked){
   sbUpsert("shopping_checks",{week_start:currentWeek,item_key:itemKey,checked:checked,
     updated_at:new Date().toISOString()},"week_start,item_key");
 }
+function clearChecks(){
+  const checks=state.checks[currentWeek]||{};
+  Object.keys(checks).forEach(function(k){if(checks[k])setCheck(k,false);});
+  render();
+  toast("Everything's back on the to-buy list.");
+}
 
 /* ---------- week view ---------- */
 function custodySummary(ws){
@@ -1114,19 +1128,49 @@ function openPicker(date){
   });
 }
 
-/* ---------- shopping view ---------- */
+/* ---------- shopping view ----------
+   Checking an item means "already have it / not needed": it moves out
+   of To buy into the Already have section and drops out of the copied
+   list. The copy text is plain, one item per line with no bullets,
+   categories, or day tags, so it pastes cleanly into an online
+   grocery list or search box. */
+function plainQty(q){return String(Math.round(q*100)/100);}
+function shoppingLine(item){
+  if(item.unit==="each")return item.name+" x"+plainQty(item.qty);
+  const label=(item.qty!==1&&PLURALS[item.unit])?PLURALS[item.unit]:item.unit;
+  return item.name+" - "+plainQty(item.qty)+" "+label;
+}
+function neededItems(){
+  const checks=state.checks[currentWeek]||{};
+  return buildShoppingList(currentWeek).filter(function(i){return !checks[i.key];});
+}
 function shoppingText(){
-  const items=buildShoppingList(currentWeek);
-  const lines=["Shopping list — week of "+weekLabel(currentWeek),""];
-  let cat=null;
-  items.forEach(function(item){
-    if(item.category!==cat){cat=item.category;lines.push(cat);}
-    if(item.isLinkNote)lines.push("- "+item.name+": "+item.link
-      +" ("+item.days.join(", ")+")");
-    else lines.push("- "+formatAmount(item.qty,item.unit)+" "+item.name
-      +" ("+item.days.join(", ")+")");
-  });
+  const needed=neededItems();
+  const lines=needed.filter(function(i){return !i.isLinkNote;}).map(shoppingLine);
+  const links=needed.filter(function(i){return i.isLinkNote;});
+  if(links.length){
+    if(lines.length)lines.push("");
+    lines.push("Check the recipe link for:");
+    links.forEach(function(i){lines.push(i.name+": "+i.link);});
+  }
   return lines.join("\n");
+}
+function shopGroupsHtml(items,checks){
+  let h="",cat=null;
+  items.forEach(function(item){
+    if(item.category!==cat){cat=item.category;
+      h+='<div class="shopcat"><h3>'+esc(cat)+"</h3></div>";}
+    const done=!!checks[item.key];
+    h+='<div class="shopitem'+(done?" done":"")+'"><label>'
+      +'<input type="checkbox" data-check="'+esc(item.key)+'"'+(done?" checked":"")
+      +' aria-label="'+esc(item.name)+(done?' — already have it, uncheck to move back to To buy'
+        :' — check if you already have it')+'">'
+      +"<span>"+esc(item.name)+"</span></label>"
+      +'<span class="days-tag">'+item.days.join(" · ")+"</span>"
+      +(item.isLinkNote?recipeLinkHtml(item.link,true)
+        :'<span class="amt">'+esc(formatAmount(item.qty,item.unit))+"</span>")+"</div>";
+  });
+  return h;
 }
 function renderShopping(){
   const items=buildShoppingList(currentWeek);
@@ -1147,28 +1191,43 @@ function renderShopping(){
     return h;
   }
   const checks=state.checks[currentWeek]||{};
-  const doneCount=items.filter(function(i){return checks[i.key];}).length;
-  h+='<div class="card"><div class="jackrow"><div class="grow"><h2>'
-    +doneCount+" of "+items.length+' in the cart</h2>'
-    +'<p class="hint" style="margin:0">Quantities already include how many people eat each night. '
-    +'Rotisserie chicken and bagged salad: buy the day you eat them.'
+  const needed=items.filter(function(i){return !checks[i.key];});
+  const have=items.filter(function(i){return checks[i.key];});
+  const copy=shoppingText();
+  const copyRows=Math.min(10,Math.max(3,copy?copy.split("\n").length:3));
+
+  h+='<div class="card"><h2>'+needed.length+" to buy"
+    +(have.length?" · "+have.length+" already have":"")+"</h2>"
+    +'<p class="hint" style="margin:0">Check anything you already have — it moves to '
+    +"Already have below and drops out of the copy list. Quantities already include how "
+    +"many people eat each night. Rotisserie chicken and bagged salad: buy the day you eat them."
     +(items.some(function(i){return i.isLinkNote;})
       ?" Meals saved as a recipe link list their ingredients at the link.":"")
-    +'</p></div>'
-    +'<button type="button" class="primary" data-action="copy-shopping">Copy list</button></div>';
-  let cat=null;
-  items.forEach(function(item){
-    if(item.category!==cat){cat=item.category;
-      h+='<div class="shopcat"><h3>'+esc(cat)+"</h3></div>";}
-    const done=!!checks[item.key];
-    h+='<div class="shopitem'+(done?" done":"")+'"><label>'
-      +'<input type="checkbox" data-check="'+esc(item.key)+'"'+(done?" checked":"")+">"
-      +"<span>"+esc(item.name)+"</span></label>"
-      +'<span class="days-tag">'+item.days.join(" · ")+"</span>"
-      +(item.isLinkNote?recipeLinkHtml(item.link,true)
-        :'<span class="amt">'+esc(formatAmount(item.qty,item.unit))+"</span>")+"</div>";
-  });
+    +"</p>"
+    +'<div class="copyrow"><button type="button" class="primary" data-action="copy-shopping"'
+    +(needed.length?"":" disabled")+">Copy list</button>"
+    +'<span class="hint">Only what\'s still needed, one item per line, no categories — '
+    +"paste it straight into an online grocery list, or copy a line at a time into search. "
+    +"Tap the box to select it all.</span></div>";
+  if(needed.length){
+    h+='<textarea class="copybox" id="copyPreview" readonly rows="'+copyRows+'" '
+      +'aria-label="Copy-paste shopping list, one item per line">'+esc(copy)+"</textarea>";
+  }else{
+    h+='<p class="hint" style="margin-top:12px">Nothing left to buy — everything\'s in '
+      +"Already have below. Uncheck anything to put it back.</p>";
+  }
+  if(needed.length)
+    h+='<div class="shopsection"><h2>To buy</h2>'+shopGroupsHtml(needed,checks)+"</div>";
   h+="</div>";
+
+  if(have.length){
+    h+='<div class="card alreadyhave"><div class="jackrow"><div class="grow">'
+      +"<h2>Already have / not needed ("+have.length+")</h2>"
+      +'<p class="hint" style="margin:0">These stay off the copy list. '
+      +"Uncheck one to move it back to To buy.</p></div>"
+      +'<button type="button" class="small" data-action="clear-checks">Move all back</button></div>'
+      +shopGroupsHtml(have,checks)+"</div>";
+  }
   return h;
 }
 
@@ -1477,7 +1536,13 @@ function handleAction(el){
     case "custom-back":openCustomForm(customDraft?customDraft.targetDate:null,customDraft);break;
     case "custom-save":customSave();break;
     case "sheet-close":closeSheet();break;
-    case "copy-shopping":copyText(shoppingText(),"Shopping list copied.");break;
+    case "copy-shopping":{
+      const text=shoppingText(),n=neededItems().length;
+      if(!text){toast("Nothing left to buy — the copy list is empty.");break;}
+      copyText(text,"Copied "+n+" item"+(n===1?"":"s")
+        +" — already-have items left out.");
+      break;}
+    case "clear-checks":clearChecks();break;
     case "copy-rules":copyText(RULES_TEXT,"Rules copied — send them anywhere.");break;
     case "copy-sql":copyText(SETUP_SQL,"SQL copied — paste it into Supabase's SQL Editor.");break;
     case "download-rules":{
@@ -1537,8 +1602,15 @@ document.addEventListener("change",function(e){
   const box=e.target.closest("[data-check]");
   if(!box)return;
   setCheck(box.getAttribute("data-check"),box.checked);
-  const row=box.closest(".shopitem");
-  if(row)row.classList.toggle("done",box.checked);
+  /* Re-render so the item moves between To buy and Already have and
+     the copy box updates; keep the scroll position so the next item
+     slides into place for checking down the list. */
+  const y=window.scrollY;
+  render();
+  window.scrollTo(0,y);
+});
+document.addEventListener("focusin",function(e){
+  if(e.target.id==="copyPreview")e.target.select();
 });
 
 /* ---------- init ---------- */
